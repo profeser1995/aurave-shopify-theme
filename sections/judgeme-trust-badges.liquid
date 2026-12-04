@@ -1,0 +1,512 @@
+{%- liquid
+  assign sid = section.id
+-%}
+
+<section
+  id="jtb-{{ sid }}"
+  class="section-wrap jtb-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="jtb-inner">
+    <div class="jtb-row">
+      {%- if section.settings.show_summary -%}
+        <div class="jtb-summary">
+          <div class="jtb-stars-line">
+            <span class="jtb-stars" style="color: {{ section.settings.star_color }};" aria-hidden="true">★★★★★</span>
+            <span class="jtb-review-count" style="color: {{ section.settings.summary_color }};">
+              {{ section.settings.review_count_text | escape }}
+            </span>
+          </div>
+
+          <div class="jtb-verified-line" style="color: {{ section.settings.verified_color }};">
+            <span>{{ section.settings.verified_prefix | escape }}</span>
+            <span class="jtb-j-logo" style="color: {{ section.settings.brand_color }};">
+              <span class="jtb-j-box" style="background-color: {{ section.settings.brand_color }};">
+                <svg viewBox="0 0 16 16" width="11" height="11" fill="none" aria-hidden="true">
+                  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="jtb-j-word">
+                <strong>{{ section.settings.brand_name | escape }}</strong>
+                <small>{{ section.settings.brand_sub | escape }}</small>
+              </span>
+            </span>
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_summary and section.blocks.size > 0 and section.settings.show_divider -%}
+        <div class="jtb-divider" aria-hidden="true"></div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="jtb-badges">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign is_blue = false
+              if block.settings.badge_style == 'blue'
+                assign is_blue = true
+              endif
+
+              assign accent = block.settings.accent_color
+              if accent == blank
+                if is_blue
+                  assign accent = '#5878a8'
+                else
+                  assign accent = '#c99b38'
+                endif
+              endif
+            -%}
+
+            <div class="jtb-badge-item" {{ block.shopify_attributes }}>
+              {%- if block.settings.custom_image != blank -%}
+                <img
+                  src="{{ block.settings.custom_image | image_url: width: 220 }}"
+                  alt="{{ block.settings.line_2 | default: block.settings.line_1 | escape }}"
+                  class="jtb-custom-img"
+                  loading="lazy"
+                  width="96"
+                  height="96"
+                >
+              {%- else -%}
+                <div class="jtb-wreath" style="color: {{ accent }};">
+                  <svg class="jtb-wreath-svg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                    <!-- Left laurel branch -->
+                    <path d="M46 96C26 84 18 62 24 38" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="26" cy="80" rx="8" ry="4" transform="rotate(-35 26 80)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="20" cy="67" rx="8" ry="4" transform="rotate(-20 20 67)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="19" cy="53" rx="8" ry="4" transform="rotate(-5 19 53)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="23" cy="40" rx="8" ry="4" transform="rotate(12 23 40)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="32" cy="89" rx="7.5" ry="3.8" transform="rotate(-50 32 89)" fill="currentColor" opacity="0.85"/>
+
+                    <!-- Right laurel branch -->
+                    <path d="M74 96C94 84 102 62 96 38" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <ellipse cx="94" cy="80" rx="8" ry="4" transform="rotate(35 94 80)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="100" cy="67" rx="8" ry="4" transform="rotate(20 100 67)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="101" cy="53" rx="8" ry="4" transform="rotate(5 101 53)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="97" cy="40" rx="8" ry="4" transform="rotate(-12 97 40)" fill="currentColor" opacity="0.85"/>
+                    <ellipse cx="88" cy="89" rx="7.5" ry="3.8" transform="rotate(50 88 89)" fill="currentColor" opacity="0.85"/>
+
+                    <!-- Top check badge -->
+                    <rect x="53" y="13" width="14" height="14" rx="2" fill="currentColor"/>
+                    <path d="M56.5 20.2L59 22.6L63.8 17.6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    {%- if block.settings.top_icon == 'crown' -%}
+                      <path d="M51 37L54 30.5L60 34.5L66 30.5L69 37H51Z" fill="currentColor"/>
+                    {%- elsif block.settings.top_icon == 'star' -%}
+                      <path d="M60 30L62.2 34.6L67.3 35.3L63.6 38.9L64.5 44L60 41.6L55.5 44L56.4 38.9L52.7 35.3L57.8 34.6L60 30Z" fill="currentColor"/>
+                    {%- endif -%}
+                  </svg>
+
+                  <div class="jtb-wreath-text">
+                    {%- if block.settings.line_1 != blank -%}
+                      <span class="jtb-w-line1">{{ block.settings.line_1 | escape }}</span>
+                    {%- endif -%}
+                    {%- if block.settings.line_2 != blank -%}
+                      <span class="jtb-w-line2">{{ block.settings.line_2 | escape }}</span>
+                    {%- endif -%}
+                    {%- if block.settings.line_3 != blank -%}
+                      <span class="jtb-w-line3">{{ block.settings.line_3 | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #jtb-{{ sid }} .jtb-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #jtb-{{ sid }} .jtb-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  #jtb-{{ sid }} .jtb-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+
+  #jtb-{{ sid }} .jtb-stars-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.2;
+  }
+
+  #jtb-{{ sid }} .jtb-stars {
+    font-size: 15px;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+
+  #jtb-{{ sid }} .jtb-review-count {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  #jtb-{{ sid }} .jtb-verified-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+
+  #jtb-{{ sid }} .jtb-j-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #jtb-{{ sid }} .jtb-j-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #jtb-{{ sid }} .jtb-j-word {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.05;
+  }
+
+  #jtb-{{ sid }} .jtb-j-word strong {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  #jtb-{{ sid }} .jtb-j-word small {
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  #jtb-{{ sid }} .jtb-divider {
+    width: 1px;
+    height: 62px;
+    background-color: #e2ddd3;
+  }
+
+  #jtb-{{ sid }} .jtb-badges {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  #jtb-{{ sid }} .jtb-badge-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #jtb-{{ sid }} .jtb-custom-img {
+    width: 92px;
+    height: 92px;
+    object-fit: contain;
+    display: block;
+  }
+
+  #jtb-{{ sid }} .jtb-wreath {
+    position: relative;
+    width: 94px;
+    height: 94px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #jtb-{{ sid }} .jtb-wreath-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #jtb-{{ sid }} .jtb-wreath-text {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 16px 8px;
+    line-height: 1.08;
+  }
+
+  #jtb-{{ sid }} .jtb-w-line1 {
+    font-size: 6.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  #jtb-{{ sid }} .jtb-w-line2 {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 1px 0;
+  }
+
+  #jtb-{{ sid }} .jtb-w-line3 {
+    font-size: 6px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 749px) {
+    #jtb-{{ sid }} .jtb-divider {
+      display: none;
+    }
+
+    #jtb-{{ sid }} .jtb-badges {
+      gap: 8px;
+    }
+
+    #jtb-{{ sid }} .jtb-wreath {
+      width: 78px;
+      height: 78px;
+    }
+
+    #jtb-{{ sid }} .jtb-w-line2 {
+      font-size: 11px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Judge.me trust badges",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_summary",
+      "label": "Show stars & Verified by Judge.me block",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "review_count_text",
+      "label": "Review count text",
+      "default": "9335 reviews"
+    },
+    {
+      "type": "text",
+      "id": "verified_prefix",
+      "label": "Verified prefix text",
+      "default": "Verified by"
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand title",
+      "default": "Judge.me"
+    },
+    {
+      "type": "text",
+      "id": "brand_sub",
+      "label": "Brand subtitle",
+      "default": "REVIEWS"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show vertical divider line",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Stars color",
+      "default": "#008763"
+    },
+    {
+      "type": "color",
+      "id": "summary_color",
+      "label": "Review count text color",
+      "default": "#008763"
+    },
+    {
+      "type": "color",
+      "id": "verified_color",
+      "label": "Verified text color",
+      "default": "#2b6e60"
+    },
+    {
+      "type": "color",
+      "id": "brand_color",
+      "label": "Judge.me brand color",
+      "default": "#008763"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#faf4e8"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 24
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trust_badge",
+      "name": "Trust Badge",
+      "settings": [
+        {
+          "type": "select",
+          "id": "badge_style",
+          "label": "Badge color preset",
+          "default": "gold",
+          "options": [
+            { "value": "blue", "label": "Blue" },
+            { "value": "gold", "label": "Gold" }
+          ]
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Custom badge color (Optional)"
+        },
+        {
+          "type": "select",
+          "id": "top_icon",
+          "label": "Inner top icon",
+          "default": "none",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "crown", "label": "Crown" },
+            { "value": "star", "label": "Star" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "line_1",
+          "label": "Top label",
+          "default": "GOLD"
+        },
+        {
+          "type": "text",
+          "id": "line_2",
+          "label": "Main bold text",
+          "default": "9335"
+        },
+        {
+          "type": "text",
+          "id": "line_3",
+          "label": "Bottom label",
+          "default": "VERIFIED REVIEWS"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom badge image override (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Judge.me trust badges",
+      "blocks": [
+        {
+          "type": "trust_badge",
+          "settings": {
+            "badge_style": "blue",
+            "top_icon": "crown",
+            "line_1": "",
+            "line_2": "9335",
+            "line_3": "VERIFIED REVIEWS"
+          }
+        },
+        {
+          "type": "trust_badge",
+          "settings": {
+            "badge_style": "gold",
+            "top_icon": "none",
+            "line_1": "GOLD",
+            "line_2": "AUTH.",
+            "line_3": "AUTHENTICITY"
+          }
+        },
+        {
+          "type": "trust_badge",
+          "settings": {
+            "badge_style": "gold",
+            "top_icon": "star",
+            "line_1": "GOLD",
+            "line_2": "TRUST",
+            "line_3": "TRANSPARENCY"
+          }
+        },
+        {
+          "type": "trust_badge",
+          "settings": {
+            "badge_style": "gold",
+            "top_icon": "none",
+            "line_1": "MONTHLY RECORD",
+            "line_2": "94",
+            "line_3": "VERIFIED REVIEWS"
+          }
+        },
+        {
+          "type": "trust_badge",
+          "settings": {
+            "badge_style": "gold",
+            "top_icon": "none",
+            "line_1": "TOP",
+            "line_2": "1%",
+            "line_3": "STORES"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

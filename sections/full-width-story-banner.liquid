@@ -1,0 +1,381 @@
+{%- liquid
+  assign sid = section.id
+  assign banner_img = section.settings.image
+  assign mobile_img = section.settings.mobile_image | default: banner_img
+  assign btn_link = section.settings.button_link | default: routes.pages_url
+-%}
+
+<section
+  id="fwsb-{{ sid }}"
+  class="section-wrap fwsb-wrap"
+  style="
+    margin-top: {{ section.settings.margin_top }}px;
+    margin-bottom: {{ section.settings.margin_bottom }}px;
+  "
+>
+  <div
+    class="fwsb-banner"
+    style="
+      min-height: {{ section.settings.desktop_height }}px;
+      background-color: {{ section.settings.fallback_bg }};
+    "
+  >
+    {%- if banner_img != blank -%}
+      <picture class="fwsb-picture">
+        {%- if mobile_img != blank -%}
+          <source media="(max-width: 749px)" srcset="{{ mobile_img | image_url: width: 900 }}">
+        {%- endif -%}
+        <img
+          src="{{ banner_img | image_url: width: 1920 }}"
+          alt="{{ banner_img.alt | default: section.settings.heading | escape }}"
+          class="fwsb-img"
+          loading="lazy"
+          width="{{ banner_img.width }}"
+          height="{{ banner_img.height }}"
+        >
+      </picture>
+    {%- else -%}
+      <div class="fwsb-placeholder">
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'fwsb-placeholder-svg' }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_overlay -%}
+      <div
+        class="fwsb-overlay"
+        style="
+          background: radial-gradient(
+            circle at center,
+            rgba(18, 13, 8, {{ section.settings.overlay_opacity | divided_by: 100.0 }}) 0%,
+            rgba(18, 13, 8, {{ section.settings.overlay_opacity | minus: 18 | at_least: 15 | divided_by: 100.0 }}) 65%,
+            rgba(18, 13, 8, {{ section.settings.overlay_opacity | minus: 32 | at_least: 10 | divided_by: 100.0 }}) 100%
+          );
+        "
+      ></div>
+    {%- endif -%}
+
+    <div class="fwsb-content">
+      {%- if section.settings.kicker != blank -%}
+        <p
+          class="fwsb-kicker"
+          style="color: {{ section.settings.kicker_color }};"
+        >
+          {{ section.settings.kicker | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.show_flourish -%}
+        {% comment %} <div class="fwsb-flourish" style="color: {{ section.settings.kicker_color }};" aria-hidden="true">
+          <span></span>
+          <i>❧</i>
+          <span></span>
+        </div> {% endcomment %}
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2
+          class="fwsb-heading"
+          style="color: {{ section.settings.heading_color }};"
+        >
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p
+          class="fwsb-subheading"
+          style="color: {{ section.settings.subheading_color }};"
+        >
+          {{ section.settings.subheading | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank -%}
+        <a
+          href="{{ btn_link }}"
+          class="fwsb-btn"
+          style="
+            background-color: {{ section.settings.btn_bg }};
+            color: {{ section.settings.btn_color }};
+          "
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #fwsb-{{ sid }} .fwsb-banner {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  #fwsb-{{ sid }} .fwsb-picture,
+  #fwsb-{{ sid }} .fwsb-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #fwsb-{{ sid }} .fwsb-img,
+  #fwsb-{{ sid }} .fwsb-placeholder-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  #fwsb-{{ sid }} .fwsb-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #fwsb-{{ sid }} .fwsb-content {
+    position: relative;
+    z-index: 2;
+    max-width: 820px;
+    padding: 36px 20px;
+  }
+
+  #fwsb-{{ sid }} .fwsb-kicker {
+    margin: 0 0 6px;
+    font-size: clamp(10px, 1vw, 13px);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  #fwsb-{{ sid }} .fwsb-flourish {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 10px;
+    width: 120px;
+    opacity: 0.85;
+  }
+
+  #fwsb-{{ sid }} .fwsb-flourish span {
+    flex: 1;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.55;
+  }
+
+  #fwsb-{{ sid }} .fwsb-flourish i {
+    font-style: normal;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  #fwsb-{{ sid }} .fwsb-heading {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 3.2vw, 44px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  #fwsb-{{ sid }} .fwsb-subheading {
+    margin: 0 0 18px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(18px, 2.5vw, 34px);
+    font-weight: 400;
+    line-height: 1.2;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  }
+
+  #fwsb-{{ sid }} .fwsb-btn {
+    display: inline-block;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  #fwsb-{{ sid }} .fwsb-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.94;
+  }
+
+  @media (max-width: 749px) {
+    #fwsb-{{ sid }} .fwsb-banner {
+      min-height: {{ section.settings.mobile_height }}px !important;
+    }
+
+    #fwsb-{{ sid }} .fwsb-content {
+      padding: 24px 16px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Full width story banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop Banner Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Banner Image (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker Text",
+      "default": "CELEBRATING ARTISTRY & TRADITION"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_flourish",
+      "label": "Show small divider ornament",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Main Heading",
+      "default": "THE JOURNEY OF HANDLOOM FABRIC:"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Italic Subheading",
+      "default": "From Loom to Living"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "OUR STORY >>"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "min": 240,
+      "max": 680,
+      "step": 20,
+      "unit": "px",
+      "label": "Desktop Banner Height",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "min": 220,
+      "max": 480,
+      "step": 20,
+      "unit": "px",
+      "label": "Mobile Banner Height",
+      "default": 300
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show dark overlay for readability",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 10,
+      "max": 85,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay Darkness",
+      "default": 45
+    },
+    {
+      "type": "color",
+      "id": "kicker_color",
+      "label": "Kicker Color",
+      "default": "#f4d58d"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#f2b84b"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button Background",
+      "default": "#f3d57b"
+    },
+    {
+      "type": "color",
+      "id": "btn_color",
+      "label": "Button Text Color",
+      "default": "#1f1f1f"
+    },
+    {
+      "type": "color",
+      "id": "fallback_bg",
+      "label": "Fallback Background Color",
+      "default": "#2b2118"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Margin",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Margin",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Full width story banner"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,566 @@
+{%- liquid
+  assign sid = section.id
+-%}
+
+<section
+  id="bsr-{{ sid }}"
+  class="section-wrap bsr-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="bsr-inner">
+    <div class="bsr-head">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="bsr-heading" style="color: {{ section.settings.heading_color }};">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.show_rating_summary -%}
+        <div class="bsr-summary">
+          <div class="bsr-header-stars" aria-label="{{ section.settings.overall_stars }} out of 5 stars">
+            {%- for i in (1..5) -%}
+              {%- liquid
+                assign is_filled = false
+                if i <= section.settings.overall_stars
+                  assign is_filled = true
+                endif
+              -%}
+              <span
+                class="bsr-hstar{% if is_filled %} is-filled{% else %} is-empty{% endif %}"
+                style="{% if is_filled %}background-color: {{ section.settings.star_bg }};{% endif %}"
+              >
+                ★
+              </span>
+            {%- endfor -%}
+          </div>
+
+          {%- if section.settings.buyers_count_text != blank -%}
+            <p class="bsr-buyers-count" style="color: {{ section.settings.subtext_color }};">
+              {{ section.settings.buyers_count_text | escape }}
+            </p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="bsr-slider-outer">
+        <button type="button" class="bsr-arrow bsr-prev" aria-label="Previous reviews">‹</button>
+
+        <div class="bsr-viewport">
+          <div class="bsr-track">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign r_stars = block.settings.stars | default: 5
+              -%}
+              <article
+                class="bsr-card"
+                style="background-color: {{ section.settings.card_bg }};"
+                {{ block.shopify_attributes }}
+              >
+                <div class="bsr-card-stars" aria-label="{{ r_stars }} out of 5 stars">
+                  {%- for s in (1..5) -%}
+                    {%- liquid
+                      assign c_filled = false
+                      if s <= r_stars
+                        assign c_filled = true
+                      endif
+                    -%}
+                    <span
+                      class="bsr-cstar{% if c_filled %} is-filled{% else %} is-empty{% endif %}"
+                      style="{% if c_filled %}background-color: {{ section.settings.star_bg }};{% endif %}"
+                    >
+                      ★
+                    </span>
+                  {%- endfor -%}
+                </div>
+
+                {%- if block.settings.review_title != blank -%}
+                  <h3 class="bsr-review-title" style="color: {{ section.settings.card_title_color }};">
+                    {{ block.settings.review_title | escape }}
+                  </h3>
+                {%- endif -%}
+
+                {%- if block.settings.review_body != blank -%}
+                  <p class="bsr-review-body" style="color: {{ section.settings.card_body_color }};">
+                    {{ block.settings.review_body | escape }}
+                  </p>
+                {%- endif -%}
+
+                {%- if block.settings.author_name != blank -%}
+                  <p class="bsr-author" style="color: {{ section.settings.card_body_color }};">
+                    {{ block.settings.author_name | escape }}
+                  </p>
+                {%- endif -%}
+              </article>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <button type="button" class="bsr-arrow bsr-next" aria-label="Next reviews">›</button>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #bsr-{{ sid }} .bsr-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  #bsr-{{ sid }} .bsr-head {
+    max-width: 1180px;
+    margin: 0 auto 24px;
+    padding-left: 36px;
+  }
+
+  #bsr-{{ sid }} .bsr-heading {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 2.7vw, 38px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  #bsr-{{ sid }} .bsr-summary {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  #bsr-{{ sid }} .bsr-header-stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  #bsr-{{ sid }} .bsr-hstar {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 1;
+    color: #ffffff;
+    border-radius: 1px;
+  }
+
+  #bsr-{{ sid }} .bsr-hstar.is-empty {
+    background-color: #d8d4cc;
+    color: #ffffff;
+  }
+
+  #bsr-{{ sid }} .bsr-buyers-count {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  #bsr-{{ sid }} .bsr-slider-outer {
+    position: relative;
+    max-width: 1260px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+  }
+
+  #bsr-{{ sid }} .bsr-viewport {
+    overflow: hidden;
+    width: 100%;
+    padding: 4px 0 10px;
+  }
+
+  #bsr-{{ sid }} .bsr-track {
+    display: flex;
+    gap: 24px;
+    transform: translateX(0px);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  #bsr-{{ sid }} .bsr-track.no-transition {
+    transition: none;
+  }
+
+  #bsr-{{ sid }} .bsr-card {
+    flex: 0 0 calc((100% - 48px) / 3);
+    min-width: calc((100% - 48px) / 3);
+    min-height: 210px;
+    border-radius: 12px;
+    padding: 24px 26px 26px;
+    box-sizing: border-box;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.045);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  #bsr-{{ sid }} .bsr-card-stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  #bsr-{{ sid }} .bsr-cstar {
+    width: 15px;
+    height: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    line-height: 1;
+    color: #ffffff;
+    border-radius: 1px;
+  }
+
+  #bsr-{{ sid }} .bsr-cstar.is-empty {
+    background-color: #d8d4cc;
+  }
+
+  #bsr-{{ sid }} .bsr-review-title {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  #bsr-{{ sid }} .bsr-review-body {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  #bsr-{{ sid }} .bsr-author {
+    margin: 12px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.78;
+  }
+
+  #bsr-{{ sid }} .bsr-arrow {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: #6f6a62;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  #bsr-{{ sid }} .bsr-arrow:hover {
+    color: #1f1f1f;
+    transform: scale(1.08);
+  }
+
+  #bsr-{{ sid }} .bsr-prev {
+    margin-right: 4px;
+  }
+
+  #bsr-{{ sid }} .bsr-next {
+    margin-left: 4px;
+  }
+
+  @media (max-width: 990px) {
+    #bsr-{{ sid }} .bsr-head {
+      padding-left: 0;
+    }
+
+    #bsr-{{ sid }} .bsr-card {
+      flex: 0 0 calc((100% - 24px) / 2);
+      min-width: calc((100% - 24px) / 2);
+    }
+  }
+
+  @media (max-width: 640px) {
+    #bsr-{{ sid }} .bsr-card {
+      flex: 0 0 100%;
+      min-width: 100%;
+      padding: 20px;
+      min-height: 185px;
+    }
+
+    #bsr-{{ sid }} .bsr-arrow {
+      flex: 0 0 26px;
+      width: 26px;
+      font-size: 24px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    const root = document.getElementById('bsr-{{ sid }}');
+    if (!root) return;
+
+    const viewport = root.querySelector('.bsr-viewport');
+    const track = root.querySelector('.bsr-track');
+    const prevBtn = root.querySelector('.bsr-prev');
+    const nextBtn = root.querySelector('.bsr-next');
+    if (!viewport || !track) return;
+
+    const cards = Array.from(track.querySelectorAll('.bsr-card'));
+    let currentIndex = 0;
+
+    function getPerView() {
+      if (window.innerWidth <= 640) return 1;
+      if (window.innerWidth <= 990) return 2;
+      return 3;
+    }
+
+    function getMaxIndex() {
+      return Math.max(0, cards.length - getPerView());
+    }
+
+    function getStepPx() {
+      if (!cards.length) return 0;
+      const style = window.getComputedStyle(track);
+      const gap = parseFloat(style.gap || style.columnGap || '24') || 24;
+      return cards[0].getBoundingClientRect().width + gap;
+    }
+
+    function updateSlide(animate = true) {
+      const maxIdx = getMaxIndex();
+      if (currentIndex > maxIdx) currentIndex = 0;
+      if (currentIndex < 0) currentIndex = maxIdx;
+
+      if (!animate) track.classList.add('no-transition');
+      track.style.transform = 'translateX(' + (-(currentIndex * getStepPx())) + 'px)';
+      if (!animate) {
+        void track.offsetWidth;
+        track.classList.remove('no-transition');
+      }
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        const maxIdx = getMaxIndex();
+        currentIndex = currentIndex <= 0 ? maxIdx : currentIndex - 1;
+        updateSlide(true);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const maxIdx = getMaxIndex();
+        currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+        updateSlide(true);
+      });
+    }
+
+    let startX = 0;
+    let dragging = false;
+
+    viewport.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      dragging = true;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const diff = e.clientX - startX;
+      const maxIdx = getMaxIndex();
+      if (Math.abs(diff) > 40 && maxIdx > 0) {
+        if (diff < 0) currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+        else currentIndex = currentIndex <= 0 ? maxIdx : currentIndex - 1;
+        updateSlide(true);
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      updateSlide(false);
+    });
+
+    updateSlide(false);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Buyers speak reviews",
+  "max_blocks": 15,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our buyers speak for us"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating_summary",
+      "label": "Show overall stars & buyer count",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "overall_stars",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "label": "Overall filled stars",
+      "default": 4
+    },
+    {
+      "type": "text",
+      "id": "buyers_count_text",
+      "label": "Buyer count text",
+      "default": "15000+ happy buyers"
+    },
+    {
+      "type": "color",
+      "id": "star_bg",
+      "label": "Star box color",
+      "default": "#f3a847"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#faf4e8"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Review card background",
+      "default": "#f4ede0"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#22201e"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Buyer count text color",
+      "default": "#4a4640"
+    },
+    {
+      "type": "color",
+      "id": "card_title_color",
+      "label": "Review title color",
+      "default": "#22201e"
+    },
+    {
+      "type": "color",
+      "id": "card_body_color",
+      "label": "Review text color",
+      "default": "#3c3935"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review_card",
+      "name": "Review Card",
+      "settings": [
+        {
+          "type": "range",
+          "id": "stars",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "label": "Star rating",
+          "default": 5
+        },
+        {
+          "type": "text",
+          "id": "review_title",
+          "label": "Review Title",
+          "default": "Very good quality product"
+        },
+        {
+          "type": "textarea",
+          "id": "review_body",
+          "label": "Review Text",
+          "default": "Very good quality product and beautiful to look. Cotton quality is very soft and nice"
+        },
+        {
+          "type": "text",
+          "id": "author_name",
+          "label": "Customer Name (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buyers speak reviews",
+      "blocks": [
+        {
+          "type": "review_card",
+          "settings": {
+            "stars": 5,
+            "review_title": "Very good quality prodyct",
+            "review_body": "Very good quality product and beautiful to look.Cotton quality is very soft and nice"
+          }
+        },
+        {
+          "type": "review_card",
+          "settings": {
+            "stars": 5,
+            "review_title": "Perfect",
+            "review_body": "Perfect shopping with this one. Colours are intact and material is good quality"
+          }
+        },
+        {
+          "type": "review_card",
+          "settings": {
+            "stars": 5,
+            "review_title": "Amazing",
+            "review_body": "Amazing..I painted it..100% cotton fabric...Not as shiny in color as its cotton.."
+          }
+        },
+        {
+          "type": "review_card",
+          "settings": {
+            "stars": 5,
+            "review_title": "Soft & Durable",
+            "review_body": "Fits nicely and stays soft even after washes. Worth every penny."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

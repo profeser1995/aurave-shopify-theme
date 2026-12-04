@@ -1,0 +1,1102 @@
+{% comment  %}
+<section class="section-wrap"><div class="section-heading split-heading"><div><p class="eyebrow">{{ section.settings.kicker | escape }}</p><h2>{{ section.settings.heading }}</h2></div>{% if section.settings.collection != blank %}<a class="text-link" href="{{ section.settings.collection.url }}">View all →</a>{% endif %}</div>{% assign chosen = section.settings.collection %}<div class="product-grid">{% if chosen != blank %}{% for product in chosen.products limit: section.settings.products_to_show %}{% render 'product-card', product: product %}{% endfor %}{% else %}<p>Select a collection in Theme Editor to show products here.</p>{% endif %}</div></section>
+{% schema %}{"name":"Featured collection","settings":[{"type":"text","id":"kicker","label":"Kicker","default":"Made for everyday"},{"type":"text","id":"heading","label":"Heading","default":"Bestsellers"},{"type":"collection","id":"collection","label":"Collection"},{"type":"range","id":"products_to_show","label":"Products to show","min":2,"max":8,"step":1,"default":4}],"presets":[{"name":"Featured collection"}]}{% endschema %}
+
+{% endcomment  %}
+
+
+
+
+
+
+
+{%- liquid
+  assign sid = section.id
+  assign main_col = section.settings.collection
+  assign default_tabs = 'Fitted Bedsheet|Cotton Dohars|Comforter|Bedspread' | split: '|'
+-%}
+
+<section
+  id="aitc-{{ sid }}"
+  class="section-wrap aitc-wrap"
+  style="background-color: {{ section.settings.bg_color }};"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-autoplay-speed="{{ section.settings.autoplay_speed | times: 1000 }}"
+>
+  <div class="aitc-inner">
+    <div class="section-heading aitc-head">
+      {%- if section.settings.kicker != blank -%}
+        <p class="eyebrow aitc-kicker">{{ section.settings.kicker | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="aitc-title">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="aitc-tab-bar" role="tablist">
+        {%- if section.settings.show_all_tab -%}
+          <button
+            type="button"
+            class="aitc-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-panel="aitc-pane-{{ sid }}-all"
+          >
+            {{ section.settings.all_tab_label | default: 'All' | escape }}
+          </button>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- assign col = block.settings.collection | default: main_col -%}
+          {%- assign label = block.settings.tab_title | default: col.title -%}
+          {%- if label == blank -%}
+            {%- assign label = default_tabs[forloop.index0] | default: 'Tab ' | append: forloop.index -%}
+          {%- endif -%}
+
+          {%- assign is_first_tab = false -%}
+          {%- if section.settings.show_all_tab == false and forloop.first -%}
+            {%- assign is_first_tab = true -%}
+          {%- endif -%}
+
+          <button
+            type="button"
+            class="aitc-tab{% if is_first_tab %} is-active{% endif %}"
+            role="tab"
+            aria-selected="{% if is_first_tab %}true{% else %}false{% endif %}"
+            data-panel="aitc-pane-{{ sid }}-{{ forloop.index0 }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ label | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_all_tab -%}
+        <div
+          id="aitc-pane-{{ sid }}-all"
+          class="aitc-pane is-active"
+          role="tabpanel"
+        >
+          {%- if main_col != blank and main_col.products.size > 0 -%}
+            {%- assign badge = section.settings.default_badge -%}
+            <div class="aitc-slider">
+              <button type="button" class="aitc-arrow aitc-prev" aria-label="Previous products">‹</button>
+              <div class="aitc-viewport">
+                <div class="product-grid aitc-track">
+                  {%- for product in main_col.products limit: section.settings.products_to_show -%}
+                    {%- liquid
+                      if section.settings.subtitle_source == 'type'
+                        assign prod_sub = product.type
+                      elsif section.settings.subtitle_source == 'vendor'
+                        assign prod_sub = product.vendor
+                      else
+                        assign prod_sub = product.type | default: product.vendor
+                      endif
+                    -%}
+                    <div class="aitc-item">
+                      <div class="aitc-card">
+                        <div class="aitc-media-wrap">
+                          {%- if badge != blank -%}
+                            <span class="aitc-badge" style="background-color: {{ section.settings.badge_bg }};">
+                              {{ badge | escape }}
+                            </span>
+                          {%- endif -%}
+                          <a href="{{ product.url }}" class="aitc-link" aria-label="{{ product.title | escape }}">
+                            <div class="aitc-media">
+                              {%- if product.featured_image != blank -%}
+                                <img
+                                  src="{{ product.featured_image | image_url: width: 600 }}"
+                                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                                  loading="lazy"
+                                  width="600"
+                                  height="600"
+                                >
+                              {%- else -%}
+                                {{ 'product-1' | placeholder_svg_tag: 'aitc-placeholder' }}
+                              {%- endif -%}
+                            </div>
+                          </a>
+                          <a href="{{ product.url }}" class="aitc-shop-btn">
+                            {{ section.settings.shop_btn_text | default: 'Shop now' | escape }}
+                          </a>
+                        </div>
+
+                        <div class="aitc-meta">
+                          <a href="{{ product.url }}" class="aitc-prod-title">{{ product.title | escape }}</a>
+                          {%- if section.settings.show_subtitle and prod_sub != blank -%}
+                            <p class="aitc-prod-subtitle">{{ prod_sub | escape }}</p>
+                          {%- endif -%}
+                          {%- if section.settings.show_price -%}
+                            <div class="aitc-price-row">
+                              <span class="aitc-price">{{ product.price | money }}</span>
+                              {%- if product.compare_at_price > product.price -%}
+                                <span class="aitc-compare">{{ product.compare_at_price | money }}</span>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+              <button type="button" class="aitc-arrow aitc-next" aria-label="Next products">›</button>
+            </div>
+            <div class="aitc-dots" aria-label="Carousel pagination"></div>
+          {%- else -%}
+            <p class="aitc-msg">Default Collection चुनें या products को Active रखें।</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- assign col = block.settings.collection | default: main_col -%}
+        {%- assign badge = block.settings.badge_text | default: section.settings.default_badge -%}
+        {%- assign tab_sub = block.settings.subtitle_text -%}
+        {%- assign is_first_pane = false -%}
+        {%- if section.settings.show_all_tab == false and forloop.first -%}
+          {%- assign is_first_pane = true -%}
+        {%- endif -%}
+
+        <div
+          id="aitc-pane-{{ sid }}-{{ forloop.index0 }}"
+          class="aitc-pane{% if is_first_pane %} is-active{% endif %}"
+          role="tabpanel"
+        >
+          {%- if col != blank and col.products.size > 0 -%}
+            <div class="aitc-slider">
+              <button type="button" class="aitc-arrow aitc-prev" aria-label="Previous products">‹</button>
+              <div class="aitc-viewport">
+                <div class="product-grid aitc-track">
+                  {%- for product in col.products limit: section.settings.products_to_show -%}
+                    {%- liquid
+                      assign prod_sub = tab_sub
+                      if prod_sub == blank
+                        if section.settings.subtitle_source == 'type'
+                          assign prod_sub = product.type
+                        elsif section.settings.subtitle_source == 'vendor'
+                          assign prod_sub = product.vendor
+                        else
+                          assign prod_sub = product.type | default: product.vendor
+                        endif
+                      endif
+                    -%}
+                    <div class="aitc-item">
+                      <div class="aitc-card">
+                        <div class="aitc-media-wrap">
+                          {%- if badge != blank -%}
+                            <span class="aitc-badge" style="background-color: {{ section.settings.badge_bg }};">
+                              {{ badge | escape }}
+                            </span>
+                          {%- endif -%}
+                          <a href="{{ product.url }}" class="aitc-link" aria-label="{{ product.title | escape }}">
+                            <div class="aitc-media">
+                              {%- if product.featured_image != blank -%}
+                                <img
+                                  src="{{ product.featured_image | image_url: width: 600 }}"
+                                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                                  loading="lazy"
+                                  width="600"
+                                  height="600"
+                                >
+                              {%- else -%}
+                                {{ 'product-1' | placeholder_svg_tag: 'aitc-placeholder' }}
+                              {%- endif -%}
+                            </div>
+                          </a>
+                          <a href="{{ product.url }}" class="aitc-shop-btn">
+                            {{ section.settings.shop_btn_text | default: 'Shop now' | escape }}
+                          </a>
+                        </div>
+
+                        <div class="aitc-meta">
+                          <a href="{{ product.url }}" class="aitc-prod-title">{{ product.title | escape }}</a>
+                          {%- if section.settings.show_subtitle and prod_sub != blank -%}
+                            <p class="aitc-prod-subtitle">{{ prod_sub | escape }}</p>
+                          {%- endif -%}
+                          {%- if section.settings.show_price -%}
+                            <div class="aitc-price-row">
+                              <span class="aitc-price">{{ product.price | money }}</span>
+                              {%- if product.compare_at_price > product.price -%}
+                                <span class="aitc-compare">{{ product.compare_at_price | money }}</span>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+              <button type="button" class="aitc-arrow aitc-next" aria-label="Next products">›</button>
+            </div>
+            <div class="aitc-dots" aria-label="Carousel pagination"></div>
+          {%- else -%}
+            <p class="aitc-msg">इस टैब में Collection चुनें या उसमें Active products जोड़ें।</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+
+    {%- else -%}
+      <div class="aitc-tab-bar" role="tablist">
+        {%- if section.settings.show_all_tab -%}
+          <button
+            type="button"
+            class="aitc-tab is-active"
+            role="tab"
+            aria-selected="true"
+            data-panel="aitc-pane-{{ sid }}-all"
+          >
+            {{ section.settings.all_tab_label | default: 'All' | escape }}
+          </button>
+        {%- endif -%}
+
+        {%- for tab_name in default_tabs -%}
+          {%- assign is_first_def = false -%}
+          {%- if section.settings.show_all_tab == false and forloop.first -%}
+            {%- assign is_first_def = true -%}
+          {%- endif -%}
+          <button
+            type="button"
+            class="aitc-tab{% if is_first_def %} is-active{% endif %}"
+            role="tab"
+            aria-selected="{% if is_first_def %}true{% else %}false{% endif %}"
+            data-panel="aitc-pane-{{ sid }}-{{ forloop.index0 }}"
+          >
+            {{ tab_name | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_all_tab -%}
+        <div
+          id="aitc-pane-{{ sid }}-all"
+          class="aitc-pane is-active"
+          role="tabpanel"
+        >
+          {%- if main_col != blank and main_col.products.size > 0 -%}
+            {%- assign badge = section.settings.default_badge -%}
+            <div class="aitc-slider">
+              <button type="button" class="aitc-arrow aitc-prev" aria-label="Previous products">‹</button>
+              <div class="aitc-viewport">
+                <div class="product-grid aitc-track">
+                  {%- for product in main_col.products limit: section.settings.products_to_show -%}
+                    {%- liquid
+                      if section.settings.subtitle_source == 'type'
+                        assign prod_sub = product.type
+                      elsif section.settings.subtitle_source == 'vendor'
+                        assign prod_sub = product.vendor
+                      else
+                        assign prod_sub = product.type | default: product.vendor
+                      endif
+                    -%}
+                    <div class="aitc-item">
+                      <div class="aitc-card">
+                        <div class="aitc-media-wrap">
+                          {%- if badge != blank -%}
+                            <span class="aitc-badge" style="background-color: {{ section.settings.badge_bg }};">
+                              {{ badge | escape }}
+                            </span>
+                          {%- endif -%}
+                          <a href="{{ product.url }}" class="aitc-link" aria-label="{{ product.title | escape }}">
+                            <div class="aitc-media">
+                              {%- if product.featured_image != blank -%}
+                                <img
+                                  src="{{ product.featured_image | image_url: width: 600 }}"
+                                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                                  loading="lazy"
+                                  width="600"
+                                  height="600"
+                                >
+                              {%- else -%}
+                                {{ 'product-1' | placeholder_svg_tag: 'aitc-placeholder' }}
+                              {%- endif -%}
+                            </div>
+                          </a>
+                          <a href="{{ product.url }}" class="aitc-shop-btn">
+                            {{ section.settings.shop_btn_text | default: 'Shop now' | escape }}
+                          </a>
+                        </div>
+
+                        <div class="aitc-meta">
+                          <a href="{{ product.url }}" class="aitc-prod-title">{{ product.title | escape }}</a>
+                          {%- if section.settings.show_subtitle and prod_sub != blank -%}
+                            <p class="aitc-prod-subtitle">{{ prod_sub | escape }}</p>
+                          {%- endif -%}
+                          {%- if section.settings.show_price -%}
+                            <div class="aitc-price-row">
+                              <span class="aitc-price">{{ product.price | money }}</span>
+                              {%- if product.compare_at_price > product.price -%}
+                                <span class="aitc-compare">{{ product.compare_at_price | money }}</span>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+              <button type="button" class="aitc-arrow aitc-next" aria-label="Next products">›</button>
+            </div>
+            <div class="aitc-dots" aria-label="Carousel pagination"></div>
+          {%- else -%}
+            <p class="aitc-msg">Collection चुनें या products को Active रखें।</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- for tab_name in default_tabs -%}
+        {%- assign badge = section.settings.default_badge -%}
+        {%- assign is_first_pane = false -%}
+        {%- if section.settings.show_all_tab == false and forloop.first -%}
+          {%- assign is_first_pane = true -%}
+        {%- endif -%}
+        <div
+          id="aitc-pane-{{ sid }}-{{ forloop.index0 }}"
+          class="aitc-pane{% if is_first_pane %} is-active{% endif %}"
+          role="tabpanel"
+        >
+          {%- if main_col != blank and main_col.products.size > 0 -%}
+            <div class="aitc-slider">
+              <button type="button" class="aitc-arrow aitc-prev" aria-label="Previous products">‹</button>
+              <div class="aitc-viewport">
+                <div class="product-grid aitc-track">
+                  {%- for product in main_col.products limit: section.settings.products_to_show -%}
+                    {%- liquid
+                      if section.settings.subtitle_source == 'type'
+                        assign prod_sub = product.type
+                      elsif section.settings.subtitle_source == 'vendor'
+                        assign prod_sub = product.vendor
+                      else
+                        assign prod_sub = product.type | default: product.vendor
+                      endif
+                    -%}
+                    <div class="aitc-item">
+                      <div class="aitc-card">
+                        <div class="aitc-media-wrap">
+                          {%- if badge != blank -%}
+                            <span class="aitc-badge" style="background-color: {{ section.settings.badge_bg }};">
+                              {{ badge | escape }}
+                            </span>
+                          {%- endif -%}
+                          <a href="{{ product.url }}" class="aitc-link" aria-label="{{ product.title | escape }}">
+                            <div class="aitc-media">
+                              {%- if product.featured_image != blank -%}
+                                <img
+                                  src="{{ product.featured_image | image_url: width: 600 }}"
+                                  alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                                  loading="lazy"
+                                  width="600"
+                                  height="600"
+                                >
+                              {%- else -%}
+                                {{ 'product-1' | placeholder_svg_tag: 'aitc-placeholder' }}
+                              {%- endif -%}
+                            </div>
+                          </a>
+                          <a href="{{ product.url }}" class="aitc-shop-btn">
+                            {{ section.settings.shop_btn_text | default: 'Shop now' | escape }}
+                          </a>
+                        </div>
+
+                        <div class="aitc-meta">
+                          <a href="{{ product.url }}" class="aitc-prod-title">{{ product.title | escape }}</a>
+                          {%- if section.settings.show_subtitle and prod_sub != blank -%}
+                            <p class="aitc-prod-subtitle">{{ prod_sub | escape }}</p>
+                          {%- endif -%}
+                          {%- if section.settings.show_price -%}
+                            <div class="aitc-price-row">
+                              <span class="aitc-price">{{ product.price | money }}</span>
+                              {%- if product.compare_at_price > product.price -%}
+                                <span class="aitc-compare">{{ product.compare_at_price | money }}</span>
+                              {%- endif -%}
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+              <button type="button" class="aitc-arrow aitc-next" aria-label="Next products">›</button>
+            </div>
+            <div class="aitc-dots" aria-label="Carousel pagination"></div>
+          {%- else -%}
+            <p class="aitc-msg">Collection चुनें या products को Active रखें।</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #aitc-{{ sid }}.aitc-wrap {
+    padding: 36px 16px;
+  }
+
+  #aitc-{{ sid }} .aitc-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+
+  #aitc-{{ sid }} .aitc-head {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  #aitc-{{ sid }} .aitc-kicker {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #555;
+  }
+
+  #aitc-{{ sid }} .aitc-title {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 32px);
+    font-weight: 500;
+    color: #1f1f1f;
+  }
+
+  #aitc-{{ sid }} .aitc-tab-bar {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #aitc-{{ sid }} .aitc-tab {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #1f1f1f !important;
+    border: 1px solid #8c867b;
+    border-radius: 999px;
+    padding: 9px 22px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  #aitc-{{ sid }} .aitc-tab.is-active {
+    background-color: {{ section.settings.active_tab_bg }} !important;
+    border-color: {{ section.settings.active_tab_bg }} !important;
+    color: #1f1f1f !important;
+  }
+
+  #aitc-{{ sid }} .aitc-pane {
+    display: none;
+  }
+
+  #aitc-{{ sid }} .aitc-pane.is-active {
+    display: block;
+  }
+
+  #aitc-{{ sid }} .aitc-slider {
+    position: relative;
+  }
+
+  #aitc-{{ sid }} .aitc-viewport {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  #aitc-{{ sid }} .product-grid.aitc-track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    transform: translateX(0px);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  #aitc-{{ sid }} .product-grid.aitc-track.no-transition {
+    transition: none;
+  }
+
+  #aitc-{{ sid }} .aitc-item {
+    flex: 0 0 calc((100% - 48px) / 4);
+    min-width: calc((100% - 48px) / 4);
+    box-sizing: border-box;
+  }
+
+  #aitc-{{ sid }} .aitc-card {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #aitc-{{ sid }} .aitc-media-wrap {
+    position: relative;
+  }
+
+  #aitc-{{ sid }} .aitc-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f3efe6;
+  }
+
+  #aitc-{{ sid }} .aitc-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  #aitc-{{ sid }} .aitc-card:hover .aitc-media img {
+    transform: scale(1.06);
+  }
+
+  #aitc-{{ sid }} .aitc-shop-btn {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    transform: translate(-50%, 10px);
+    opacity: 0;
+    visibility: hidden;
+    z-index: 6;
+    background-color: {{ section.settings.shop_btn_bg }};
+    color: {{ section.settings.shop_btn_color }};
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 9px 20px;
+    border-radius: 999px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    white-space: nowrap;
+    transition: opacity 0.25s ease, transform 0.28s ease, visibility 0.25s ease;
+  }
+
+  #aitc-{{ sid }} .aitc-card:hover .aitc-shop-btn,
+  #aitc-{{ sid }} .aitc-card:focus-within .aitc-shop-btn {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -14px);
+  }
+
+  #aitc-{{ sid }} .aitc-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 5;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 12px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  #aitc-{{ sid }} .aitc-meta {
+    padding: 12px 4px 4px;
+    text-align: left;
+  }
+
+  #aitc-{{ sid }} .aitc-prod-title {
+    display: block;
+    color: #1f1f1f;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    margin-bottom: 4px;
+  }
+
+  #aitc-{{ sid }} .aitc-prod-title:hover {
+    text-decoration: underline;
+  }
+
+  #aitc-{{ sid }} .aitc-prod-subtitle {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.3;
+  }
+
+  #aitc-{{ sid }} .aitc-price-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  #aitc-{{ sid }} .aitc-price {
+    font-weight: 600;
+    color: #1f1f1f;
+  }
+
+  #aitc-{{ sid }} .aitc-compare {
+    color: #888;
+    text-decoration: line-through;
+    font-size: 13px;
+  }
+
+  #aitc-{{ sid }} .aitc-arrow {
+    position: absolute;
+    top: 38%;
+    transform: translateY(-50%);
+    z-index: 7;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid #ddd;
+    background: rgba(255, 255, 255, 0.96);
+    color: #1f1f1f;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  #aitc-{{ sid }} .aitc-prev {
+    left: 10px;
+  }
+
+  #aitc-{{ sid }} .aitc-next {
+    right: 10px;
+  }
+
+  #aitc-{{ sid }} .aitc-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    min-height: 16px;
+  }
+
+  #aitc-{{ sid }} .aitc-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 1px solid #1f1f1f;
+    border-radius: 999px;
+    background-color: transparent;
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  #aitc-{{ sid }} .aitc-dot.is-active {
+    width: 24px;
+    background-color: #1f1f1f;
+  }
+
+  #aitc-{{ sid }} .aitc-msg {
+    text-align: center;
+    padding: 24px;
+    color: #555;
+  }
+
+  @media (hover: none) {
+    #aitc-{{ sid }} .aitc-shop-btn {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -10px);
+    }
+  }
+
+  @media (max-width: 990px) {
+    #aitc-{{ sid }} .aitc-item {
+      flex: 0 0 calc((100% - 16px) / 2);
+      min-width: calc((100% - 16px) / 2);
+    }
+  }
+
+  @media (max-width: 600px) {
+    #aitc-{{ sid }} .aitc-item {
+      flex: 0 0 85%;
+      min-width: 85%;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    const root = document.getElementById('aitc-{{ sid }}');
+    if (!root) return;
+
+    const tabs = root.querySelectorAll('.aitc-tab');
+    const panes = root.querySelectorAll('.aitc-pane');
+    const autoplayEnabled = root.getAttribute('data-autoplay') === 'true';
+    const autoplaySpeed = parseInt(root.getAttribute('data-autoplay-speed') || '3500', 10);
+    const controllers = [];
+
+    function setupSlider(slider, dotsEl) {
+      const viewport = slider.querySelector('.aitc-viewport');
+      const track = slider.querySelector('.aitc-track');
+      const prevBtn = slider.querySelector('.aitc-prev');
+      const nextBtn = slider.querySelector('.aitc-next');
+      if (!viewport || !track) return null;
+
+      const items = Array.from(track.querySelectorAll('.aitc-item'));
+      let currentIndex = 0;
+      let dotBtns = [];
+      let isHovered = false;
+      let timer = null;
+
+      function getPerView() {
+        if (window.innerWidth <= 600) return 1;
+        if (window.innerWidth <= 990) return 2;
+        return 4;
+      }
+
+      function computeMaxIndex() {
+        return Math.max(0, items.length - getPerView());
+      }
+
+      function getStepPx() {
+        if (!items.length) return 0;
+        const style = window.getComputedStyle(track);
+        const gap = parseFloat(style.gap || style.columnGap || '16') || 16;
+        return items[0].getBoundingClientRect().width + gap;
+      }
+
+      function applySlide(animate = true) {
+        const maxIdx = computeMaxIndex();
+        if (currentIndex > maxIdx) currentIndex = 0;
+        if (currentIndex < 0) currentIndex = maxIdx;
+
+        if (!animate) track.classList.add('no-transition');
+        track.style.transform = 'translateX(' + (-(currentIndex * getStepPx())) + 'px)';
+        if (!animate) {
+          void track.offsetWidth;
+          track.classList.remove('no-transition');
+        }
+
+        dotBtns.forEach((btn, idx) => btn.classList.toggle('is-active', idx === currentIndex));
+      }
+
+      function buildDots() {
+        if (!dotsEl) return;
+        const maxIdx = computeMaxIndex();
+        dotsEl.innerHTML = '';
+        dotBtns = [];
+
+        const count = Math.max(1, maxIdx + 1);
+        for (let i = 0; i < count; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'aitc-dot' + (i === currentIndex ? ' is-active' : '');
+          btn.setAttribute('aria-label', 'Slide ' + (i + 1));
+          btn.addEventListener('click', () => {
+            currentIndex = i;
+            applySlide(true);
+            restartAutoplay();
+          });
+          dotsEl.appendChild(btn);
+          dotBtns.push(btn);
+        }
+      }
+
+      function goNext() {
+        const maxIdx = computeMaxIndex();
+        currentIndex = maxIdx <= 0 ? 0 : (currentIndex >= maxIdx ? 0 : currentIndex + 1);
+        applySlide(true);
+      }
+
+      function goPrev() {
+        const maxIdx = computeMaxIndex();
+        currentIndex = maxIdx <= 0 ? 0 : (currentIndex <= 0 ? maxIdx : currentIndex - 1);
+        applySlide(true);
+      }
+
+      function stopAutoplay() {
+        if (timer) {
+          clearInterval(timer);
+          timer = null;
+        }
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+        if (!autoplayEnabled || isHovered) return;
+        const pane = slider.closest('.aitc-pane');
+        if (pane && !pane.classList.contains('is-active')) return;
+        if (computeMaxIndex() <= 0) return;
+
+        timer = setInterval(goNext, autoplaySpeed);
+      }
+
+      function restartAutoplay() {
+        stopAutoplay();
+        startAutoplay();
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          goPrev();
+          restartAutoplay();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          goNext();
+          restartAutoplay();
+        });
+      }
+
+      let startX = 0;
+      let dragging = false;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a')) return;
+        startX = e.clientX;
+        dragging = true;
+        stopAutoplay();
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 40) {
+          if (diff < 0) goNext();
+          else goPrev();
+        }
+        startAutoplay();
+      });
+
+      slider.addEventListener('mouseenter', () => {
+        isHovered = true;
+        stopAutoplay();
+      });
+
+      slider.addEventListener('mouseleave', () => {
+        isHovered = false;
+        startAutoplay();
+      });
+
+      window.addEventListener('resize', () => {
+        buildDots();
+        applySlide(false);
+      });
+
+      buildDots();
+      applySlide(false);
+      startAutoplay();
+
+      return {
+        refresh: () => {
+          buildDots();
+          applySlide(false);
+          startAutoplay();
+        },
+        stop: stopAutoplay
+      };
+    }
+
+    root.querySelectorAll('.aitc-slider').forEach((slider) => {
+      const pane = slider.closest('.aitc-pane');
+      const dotsEl = pane ? pane.querySelector('.aitc-dots') : root.querySelector('.aitc-dots');
+      const ctrl = setupSlider(slider, dotsEl);
+      if (ctrl) controllers.push(ctrl);
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.getAttribute('data-panel');
+        tabs.forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        panes.forEach((p) => p.classList.remove('is-active'));
+
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-selected', 'true');
+
+        const pane = root.querySelector('#' + targetId);
+        if (pane) {
+          pane.classList.add('is-active');
+          controllers.forEach((c) => c.refresh());
+        }
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Made for everyday"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Top Bedding Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_all_tab",
+      "label": "Show 'All' tab",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "all_tab_label",
+      "label": "'All' tab label",
+      "default": "All"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_subtitle",
+      "label": "Show product subtitle",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "subtitle_source",
+      "label": "Default subtitle source",
+      "default": "auto",
+      "options": [
+        { "value": "auto", "label": "Product Type (fallback Vendor)" },
+        { "value": "type", "label": "Product Type" },
+        { "value": "vendor", "label": "Vendor / Brand" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-play carousel",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "min": 2,
+      "max": 9,
+      "step": 1,
+      "unit": "s",
+      "label": "Auto-play interval (seconds)",
+      "default": 3
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#faf4e8"
+    },
+    {
+      "type": "color",
+      "id": "active_tab_bg",
+      "label": "Active Tab Color",
+      "default": "#f4d37e"
+    },
+    {
+      "type": "text",
+      "id": "default_badge",
+      "label": "Offer Badge Text",
+      "default": "Buy 1 Get 1"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "Badge Color",
+      "default": "#f26500"
+    },
+    {
+      "type": "text",
+      "id": "shop_btn_text",
+      "label": "Hover Button Text",
+      "default": "Shop now"
+    },
+    {
+      "type": "color",
+      "id": "shop_btn_bg",
+      "label": "Hover Button Background",
+      "default": "#1f1f1f"
+    },
+    {
+      "type": "color",
+      "id": "shop_btn_color",
+      "label": "Hover Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_tab",
+      "name": "Collection Tab",
+      "settings": [
+        {
+          "type": "text",
+          "id": "tab_title",
+          "label": "Tab Label"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "subtitle_text",
+          "label": "Tab Subtitle (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Custom Offer Badge (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection",
+      "blocks": [
+        { "type": "collection_tab", "settings": { "tab_title": "Fitted Bedsheet" } },
+        { "type": "collection_tab", "settings": { "tab_title": "Cotton Dohars" } },
+        { "type": "collection_tab", "settings": { "tab_title": "Comforter" } },
+        { "type": "collection_tab", "settings": { "tab_title": "Bedspread" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,33 @@
+<div class="announcement">  <marquee> <a href="{{ section.settings.link }}">{{ section.settings.text | escape }} </a> </marquee></div>
+{% schema %}{"name":"Announcement bar","settings":[{"type":"text","id":"text","label":"Announcement","default":"FREE DELIVERY ON PREPAID ORDERS"}],"presets":[{"name":"Announcement bar"}]}
+{% endschema %}
+
+
+
+<style>
+.announcement{
+  position: relative;
+  background-color: #3b1404; /* ऊपर की डार्क ब्राउन bar का रंग */
+  color: #ffffff;
+  padding-bottom: 14px; /* scallop की ऊँचाई के हिसाब से जगह */
+}
+
+.announcement::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px; /* कंगूरों के नीचे की गहराई */
+  height: 20px;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 50% 0,
+    transparent 10px,
+    #f2df85 10.5px, /* हल्का पीला/गोल्डन scallop रंग */
+    #f2df85 13px,
+    #3b1404 13.5px /* किनारों की डार्क ब्राउन आउटलाइन */
+  );
+  background-size: 28px 12px; /* हर wave की चौड़ाई और ऊँचाई */
+  background-repeat: repeat-x;
+}
+    </style>

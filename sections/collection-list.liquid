@@ -1,0 +1,300 @@
+{% comment %}
+ <section class="section-wrap"><div class="section-heading"><p class="eyebrow">{{ section.settings.kicker | escape }}</p><h2>{{ section.settings.heading }}</h2></div><div class="category-grid">{% for block in section.blocks %}{% assign coll = block.settings.collection %}<a class="category-card" href="{% if coll != blank %}{{ coll.url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}" {{ block.shopify_attributes }}>{% if block.settings.image != blank %}<img src="{{ block.settings.image | image_url: width: 700 }}" alt="{{ block.settings.title | escape }}" loading="lazy">{% elsif coll.featured_image %}<img src="{{ coll.featured_image | image_url: width: 700 }}" alt="{{ coll.title | escape }}" loading="lazy">{% else %}<div class="image-placeholder"></div>{% endif %}<span>{{ block.settings.title | default: coll.title | escape }} <b>→</b></span></a>{% endfor %}</div></section>
+{% schema %}
+{"name":"Shop by category","settings":[{"type":"text","id":"kicker","label":"Kicker","default":"Find your favourite"},{"type":"text","id":"heading","label":"Heading","default":"Shop by category"}],"blocks":[{"type":"category","name":"Category","settings":[{"type":"collection","id":"collection","label":"Collection"},{"type":"image_picker","id":"image","label":"Image override"},{"type":"text","id":"title","label":"Title"}]}],"max_blocks":8,"presets":[{"name":"Shop by category","blocks":[{"type":"category"},{"type":"category"},{"type":"category"},{"type":"category"}]}]}
+{% endschema %}
+
+
+{% endcomment %}
+
+<section class="section-wrap">
+  <div class="section-heading">
+    <p class="eyebrow">{{ section.settings.kicker | escape }}</p>
+    <h2>{{ section.settings.heading }}</h2>
+  </div>
+
+  <div class="category-grid">
+    {% for block in section.blocks %}
+      {% assign coll = block.settings.collection %}
+      {% assign target_url = coll.url | default: routes.all_products_collection_url %}
+
+      {% assign min_price = nil %}
+      {% if coll != blank and coll.products_count > 0 %}
+        {% for prod in coll.products %}
+          {% if min_price == nil or prod.price < min_price %}
+            {% assign min_price = prod.price %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      <div class="category-card" {{ block.shopify_attributes }}>
+        <a class="category-card__media" href="{{ target_url }}">
+          {% if block.settings.image != blank %}
+            <img
+              src="{{ block.settings.image | image_url: width: 700 }}"
+              alt="{{ block.settings.title | default: coll.title | escape }}"
+              loading="lazy" height="100%" width="100%"
+            >
+          {% elsif coll.featured_image %}
+            <img
+              src="{{ coll.featured_image | image_url: width: 700 }}"
+              alt="{{ block.settings.title | default: coll.title | escape }}"
+              loading="lazy" height="100%" width="100%"
+            >
+          {% else %}
+            <div class="image-placeholder"></div>
+          {% endif %}
+
+          {% if block.settings.badge_text != blank %}
+            <span class="category-card__badge">{{ block.settings.badge_text | escape }}</span>
+          {% endif %}
+        </a>
+
+        <div class="category-card__body">
+          <a class="category-card__title-row" href="{{ target_url }}">
+            <span>{{ block.settings.title | default: coll.title | escape }}</span>
+           
+          </a>
+{% if block.settings.subtitle != blank %}
+  <p class="category-card__subtitle">{{ block.settings.subtitle | escape }}</p>
+{% endif %}
+          <div class="category-card__price">
+            {% if block.settings.price_text != blank %}
+              {{ block.settings.price_text | escape }}
+            {% elsif min_price != nil %}
+              From {{ min_price | money }}
+            {% endif %}
+          </div>
+
+          <a class="category-card__btn" href="{{ target_url }}">
+            {{ block.settings.button_label | default: 'SHOP NOW' | escape }}
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .category-card {
+display: flex !important;
+    flex-direction: column !important;
+    background: #FFFFFF !important;
+    border: 1px solid rgba(74, 27, 12, .14) !important;
+    border-radius: 4px !important;
+    overflow: hidden !important;
+    transition: border-color .25s ease, transform .25s ease;
+
+  }
+
+  .category-card__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+
+  .category-card span{
+    margin: 0 0 5px !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    font-weight: 500 !important;
+    color: #4A1B0C !important;
+}
+
+a.category-card__title-row span{
+font-size:14.5px !important;
+font-weight:600 !important;
+}
+
+  .category-card__media img,
+  .image-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+  }
+
+  .category-card__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background-color: #f3d26d;
+    color: #4A1B0C !important;
+   
+    font-weight: 500 !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase;
+    padding: 5px 11px !important;
+    border-radius: 3px !important;
+    line-height: 1.2 !important;
+    z-index: 2 !important;
+  }
+
+   .category-card__badge span{
+     font-size: 9.5px !important;
+}
+
+  .category-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 12px;
+  }
+
+  .category-card__subtitle {
+margin: 6px 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+      color: #712B13 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom:1px solid rgba(74, 27, 12, .1);
+  padding-bottom:20px;
+}
+  .category-card__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .category-card__price {
+ flex: 0 1 auto !important;
+    white-space: nowrap !important;
+    font-size: 13px !important;
+    margin-Bottom:20px;
+    font-weight: 600 !important;
+    color: #4A1B0C !important;
+  }
+
+  .category-card__btn {
+    margin-top: auto;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px 16px;
+    background-color: #f3d26d;
+    color: #1c1c1c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .category-card__btn:hover {
+  background: #4A1B0C !important;
+    color: #F5DB8B !important;
+  }
+
+  @media (max-width: 800px) {
+    .category-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Shop by category",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Find your favourite"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by category"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image override"
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Top-left badge",
+          "default": "KING"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title"
+        },
+        {
+  "type": "text",
+  "id": "subtitle",
+  "label": "Subtitle / description",
+  "default": "Solid 400 TC cotton satin in 14 shades"
+},
+        {
+          "type": "text",
+          "id": "price_text",
+          "label": "Price text (optional)",
+          "info": "Leave blank to auto-show lowest price from collection"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "SHOP NOW"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Shop by category",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "badge_text": "KING"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "badge_text": "SUPER KING"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "badge_text": "PLAIN SATIN"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

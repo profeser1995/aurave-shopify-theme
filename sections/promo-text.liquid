@@ -1,0 +1,325 @@
+{%- liquid
+  assign sid = section.id
+  assign banner_img = section.settings.image
+  assign mobile_img = section.settings.mobile_image | default: banner_img
+  assign btn_link = section.settings.button_link | default: section.settings.collection.url | default: routes.collections_url
+-%}
+
+<section
+  id="rib-{{ sid }}"
+  class="section-wrap rib-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="rib-inner">
+    <div
+      class="rib-card"
+      style="
+        border-radius: {{ section.settings.border_radius }}px;
+        background-color: {{ section.settings.card_bg }};
+      "
+    >
+      {%- if banner_img != blank -%}
+        <picture class="rib-picture">
+          {%- if mobile_img != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ mobile_img | image_url: width: 900 }}">
+          {%- endif -%}
+          <img
+            src="{{ banner_img | image_url: width: 1600 }}"
+            alt="{{ banner_img.alt | default: section.settings.heading | escape }}"
+            class="rib-img"
+            loading="lazy"
+            width="{{ banner_img.width }}"
+            height="{{ banner_img.height }}"
+          >
+        </picture>
+      {%- else -%}
+        <div class="rib-placeholder">
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'rib-placeholder-svg' }}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_overlay -%}
+        <div
+          class="rib-overlay"
+          style="background: linear-gradient(90deg, rgba(255, 255, 255, {{ section.settings.overlay_opacity | divided_by: 100.0 }}) 0%, rgba(255, 255, 255, 0.25) 55%, rgba(255, 255, 255, 0) 100%);"
+        ></div>
+      {%- endif -%}
+
+      <div class="rib-content" style="color: {{ section.settings.text_color }};">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="rib-heading" style="color: {{ section.settings.text_color }};">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="rib-subheading" style="color: {{ section.settings.subtext_color }};">
+            {{ section.settings.subheading | escape }}
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <a
+            href="{{ btn_link }}"
+            class="rib-btn"
+            style="
+              background-color: {{ section.settings.btn_bg }};
+              color: {{ section.settings.btn_color }};
+            "
+          >
+            {{ section.settings.button_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #rib-{{ sid }} .rib-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #rib-{{ sid }} .rib-card {
+    position: relative;
+    overflow: hidden;
+    min-height: {{ section.settings.desktop_height }}px;
+    display: flex;
+    align-items: center;
+  }
+
+  #rib-{{ sid }} .rib-picture,
+  #rib-{{ sid }} .rib-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index:999;
+  }
+
+  #rib-{{ sid }} .rib-img,
+  #rib-{{ sid }} .rib-placeholder-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  #rib-{{ sid }} .rib-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #rib-{{ sid }} .rib-content {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    padding: 32px 48px;
+  }
+
+  #rib-{{ sid }} .rib-heading {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 3.6vw, 48px);
+    font-weight: 700;
+    line-height: 1.12;
+  }
+
+  #rib-{{ sid }} .rib-subheading {
+    margin: 0 0 18px;
+    font-size: clamp(14px, 1.3vw, 18px);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  #rib-{{ sid }} .rib-btn {
+    display: inline-block;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+
+  #rib-{{ sid }} .rib-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
+  }
+
+  @media (max-width: 749px) {
+    #rib-{{ sid }} .rib-card {
+      min-height: {{ section.settings.mobile_height }}px;
+      align-items: flex-end;
+    }
+
+    #rib-{{ sid }} .rib-content {
+      padding: 20px 22px;
+      max-width: 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Rounded image banner",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Image (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Dohars"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Exclusive collection"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback Collection Link"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Corner Radius",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "min": 180,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "label": "Desktop Banner Height",
+      "default": 280
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "min": 180,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "label": "Mobile Banner Height",
+      "default": 220
+    },
+    {
+      "type": "checkbox",
+      "id": "show_overlay",
+      "label": "Show light left fade for text readability",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "label": "Left Fade Strength",
+      "default": 75
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subheading Color",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button Background",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "btn_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Banner Fallback Background",
+      "default": "#f4f3ef"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Outer Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 20
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rounded image banner"
+    }
+  ]
+}
+{% endschema %}

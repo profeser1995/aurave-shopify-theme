@@ -1,0 +1,794 @@
+{%- liquid
+  assign sid = section.id
+  assign hero_img = section.settings.image
+  assign mobile_img = section.settings.mobile_image | default: hero_img
+  assign cta_link = section.settings.button_link | default: section.settings.collection.url | default: routes.collections_url
+-%}
+
+<section
+  id="stl-{{ sid }}"
+  class="section-wrap stl-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="stl-inner">
+    <div class="stl-stage">
+      {%- if hero_img != blank -%}
+        <picture class="stl-picture">
+          {%- if mobile_img != blank -%}
+            <source media="(max-width: 749px)" srcset="{{ mobile_img | image_url: width: 900 }}">
+          {%- endif -%}
+          <img
+            src="{{ hero_img | image_url: width: 1800 }}"
+            alt="{{ hero_img.alt | default: section.settings.heading | escape }}"
+            class="stl-img"
+            loading="lazy"
+            width="{{ hero_img.width }}"
+            height="{{ hero_img.height }}"
+          >
+        </picture>
+      {%- else -%}
+        <div class="stl-placeholder">
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'stl-placeholder-svg' }}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_left_fade -%}
+        <div class="stl-left-fade" aria-hidden="true"></div>
+      {%- endif -%}
+
+      <div class="stl-copy">
+        {%- if section.settings.heading != blank -%}
+          <h2 class="stl-heading" style="color: {{ section.settings.heading_color }};">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="stl-subheading" style="color: {{ section.settings.subtext_color }};">
+            {{ section.settings.subheading | escape }}
+          </p>
+        {%- endif -%}
+
+        {%- if section.settings.button_label != blank -%}
+          <a
+            href="{{ cta_link }}"
+            class="stl-cta"
+            style="background-color: {{ section.settings.cta_bg }}; color: {{ section.settings.cta_color }};"
+          >
+            {{ section.settings.button_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="stl-hotspots">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign prod = block.settings.product
+              assign badge_text = block.settings.badge_text | default: section.settings.default_badge
+              assign pos_x = block.settings.pos_x | default: 50
+              assign pos_y = block.settings.pos_y | default: 50
+              assign card_img = block.settings.custom_image | default: prod.featured_image
+              assign card_title = block.settings.custom_title | default: prod.title | default: 'Geometrical 210 TC Fitted Bedsheet with Pillow Covers - Multicolor'
+              assign card_url = prod.url | default: cta_link
+              assign review_txt = block.settings.review_text
+              assign default_open = false
+              if section.settings.open_first_by_default and forloop.first
+                assign default_open = true
+              endif
+            -%}
+
+            <div
+              class="stl-hotspot-node"
+              style="left: {{ pos_x }}%; top: {{ pos_y }}%;"
+              {{ block.shopify_attributes }}
+            >
+              <button
+                type="button"
+                class="stl-pin{% if default_open %} is-open{% endif %}"
+                style="background-color: {{ section.settings.pin_bg }}; color: {{ section.settings.pin_color }};"
+                aria-expanded="{% if default_open %}true{% else %}false{% endif %}"
+                aria-label="Open hotspot {{ forloop.index }}: {{ card_title | escape }}"
+                data-stl-pin
+              >
+                {{ forloop.index }}
+              </button>
+
+              <div
+                class="stl-popover{% if default_open %} is-visible{% endif %}"
+                style="display: {% if default_open %}block{% else %}none{% endif %};"
+                role="dialog"
+                aria-label="{{ card_title | escape }}"
+                data-stl-popover
+              >
+                <button
+                  type="button"
+                  class="stl-close"
+                  aria-label="Close card"
+                  data-stl-close
+                >
+                  ×
+                </button>
+
+                <a href="{{ card_url }}" class="stl-pop-link">
+                  <div class="stl-pop-img-wrap">
+                    {%- if badge_text != blank -%}
+                      <span
+                        class="stl-pop-badge"
+                        style="background-color: {{ section.settings.badge_bg }}; color: {{ section.settings.badge_color }};"
+                      >
+                        {{ badge_text | escape }}
+                      </span>
+                    {%- endif -%}
+
+                    {%- if card_img != blank -%}
+                      <img
+                        src="{{ card_img | image_url: width: 500 }}"
+                        alt="{{ card_img.alt | default: card_title | escape }}"
+                        class="stl-pop-img"
+                        loading="lazy"
+                        width="320"
+                        height="260"
+                      >
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'stl-pop-placeholder' }}
+                    {%- endif -%}
+                  </div>
+
+                  <div class="stl-pop-body">
+                    <h3 class="stl-pop-title">{{ card_title | escape }}</h3>
+
+                    {%- if section.settings.show_rating -%}
+                      <div class="stl-pop-rating">
+                        <span class="stl-pop-stars" style="color: {{ section.settings.star_color }};">★★★★★</span>
+                        {%- if review_txt != blank -%}
+                          <span class="stl-pop-review-count">{{ review_txt | escape }}</span>
+                        {%- endif -%}
+                      </div>
+                    {%- endif -%}
+
+                    {%- if prod != blank -%}
+                      <div class="stl-pop-prices">
+                        {%- if prod.compare_at_price > prod.price -%}
+                          <span class="stl-pop-compare">{{ prod.compare_at_price | money }}</span>
+                        {%- endif -%}
+                        <span class="stl-pop-price">{{ prod.price | money }}</span>
+                      </div>
+                    {%- else -%}
+                      <div class="stl-pop-prices">
+                        <span class="stl-pop-compare">₹2,599</span>
+                        <span class="stl-pop-price">₹1,599</span>
+                      </div>
+                    {%- endif -%}
+                  </div>
+                </a>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #stl-{{ sid }} .stl-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 12px;
+  }
+
+  #stl-{{ sid }} .stl-stage {
+    position: relative;
+    width: 100%;
+    min-height: {{ section.settings.desktop_height }}px;
+    overflow: visible;
+    background-color: #f4f1ea;
+    display: flex;
+    align-items: center;
+  }
+
+  #stl-{{ sid }} .stl-picture,
+  #stl-{{ sid }} .stl-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: hidden;
+  }
+
+  #stl-{{ sid }} .stl-img,
+  #stl-{{ sid }} .stl-placeholder-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  #stl-{{ sid }} .stl-left-fade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0.72) 26%,
+      rgba(255, 255, 255, 0.12) 48%,
+      rgba(255, 255, 255, 0) 68%
+    );
+  }
+
+  #stl-{{ sid }} .stl-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 380px;
+    padding: 28px 36px;
+  }
+
+  #stl-{{ sid }} .stl-heading {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 3.3vw, 46px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  #stl-{{ sid }} .stl-subheading {
+    margin: 0 0 18px;
+    font-size: clamp(16px, 1.55vw, 23px);
+    font-weight: 400;
+    line-height: 1.28;
+  }
+
+  #stl-{{ sid }} .stl-cta {
+    display: inline-block;
+    padding: 9px 18px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  #stl-{{ sid }} .stl-cta:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  #stl-{{ sid }} .stl-hotspot-node {
+    position: absolute;
+    z-index: 10;
+    transform: translate(-50%, -50%);
+  }
+
+  #stl-{{ sid }} .stl-hotspot-node.is-active-node {
+    z-index: 50;
+  }
+
+  #stl-{{ sid }} .stl-pin {
+    position: relative;
+    z-index: 2;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+    transition: transform 0.2s ease;
+  }
+
+  #stl-{{ sid }} .stl-pin:hover,
+  #stl-{{ sid }} .stl-pin.is-open {
+    transform: scale(1.14);
+  }
+
+  #stl-{{ sid }} .stl-popover {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%);
+    width: 220px;
+    background-color: {{ section.settings.card_bg }};
+    border-radius: 4px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+    z-index: 999;
+    overflow: hidden;
+  }
+
+  #stl-{{ sid }} .stl-popover.is-below {
+    bottom: auto;
+    top: calc(100% + 10px);
+  }
+
+  #stl-{{ sid }} .stl-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 4;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.92);
+    color: #222222;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #stl-{{ sid }} .stl-pop-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  #stl-{{ sid }} .stl-pop-img-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3.2;
+    background: #efeae0;
+    overflow: hidden;
+  }
+
+  #stl-{{ sid }} .stl-pop-img,
+  #stl-{{ sid }} .stl-pop-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #stl-{{ sid }} .stl-pop-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 2px;
+    line-height: 1.1;
+  }
+
+  #stl-{{ sid }} .stl-pop-body {
+    padding: 10px 10px 12px;
+    text-align: center;
+  }
+
+  #stl-{{ sid }} .stl-pop-title {
+    margin: 0 0 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #2b2622;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  #stl-{{ sid }} .stl-pop-rating {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10px;
+    margin-bottom: 4px;
+  }
+
+  #stl-{{ sid }} .stl-pop-stars {
+    letter-spacing: 0.5px;
+  }
+
+  #stl-{{ sid }} .stl-pop-review-count {
+    color: #5c564e;
+    font-size: 9.5px;
+  }
+
+  #stl-{{ sid }} .stl-pop-prices {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  #stl-{{ sid }} .stl-pop-compare {
+    color: #8f8980;
+    text-decoration: line-through;
+    font-size: 10px;
+  }
+
+  #stl-{{ sid }} .stl-pop-price {
+    color: #e26d18;
+    font-weight: 700;
+  }
+
+  @media (max-width: 749px) {
+    #stl-{{ sid }} .stl-stage {
+      min-height: {{ section.settings.mobile_height }}px;
+      align-items: flex-start;
+    }
+
+    #stl-{{ sid }} .stl-copy {
+      padding: 18px 18px 10px;
+      max-width: 240px;
+    }
+
+    #stl-{{ sid }} .stl-popover {
+      width: 184px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function initHotspots(root) {
+      if (!root) return;
+      const nodes = Array.from(root.querySelectorAll('.stl-hotspot-node'));
+
+      function setPopoverState(node, open) {
+        const pin = node.querySelector('[data-stl-pin]');
+        const pop = node.querySelector('[data-stl-popover]');
+        node.classList.toggle('is-active-node', open);
+        if (pin) {
+          pin.classList.toggle('is-open', open);
+          pin.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        if (pop) {
+          pop.classList.toggle('is-visible', open);
+          pop.style.display = open ? 'block' : 'none';
+          if (open) {
+            pop.classList.remove('is-below');
+            const rect = pop.getBoundingClientRect();
+            if (rect.top < 12) {
+              pop.classList.add('is-below');
+            }
+          }
+        }
+      }
+
+      function closeAll(exceptNode) {
+        nodes.forEach((node) => {
+          if (node !== exceptNode) {
+            setPopoverState(node, false);
+          }
+        });
+      }
+
+      nodes.forEach((node) => {
+        if (node.dataset.stlBound === 'true') return;
+        node.dataset.stlBound = 'true';
+
+        const pin = node.querySelector('[data-stl-pin]');
+        const pop = node.querySelector('[data-stl-popover]');
+        const closeBtn = node.querySelector('[data-stl-close]');
+
+        if (pin && pop) {
+          pin.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = pop.classList.contains('is-visible') || pop.style.display === 'block';
+            const willOpen = !isOpen;
+            closeAll(willOpen ? node : null);
+            setPopoverState(node, willOpen);
+          });
+        }
+
+        if (closeBtn) {
+          closeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setPopoverState(node, false);
+          });
+        }
+      });
+
+      if (!root.dataset.stlDocBound) {
+        root.dataset.stlDocBound = 'true';
+        document.addEventListener('click', function(e) {
+          if (!e.target.closest('#stl-{{ sid }} .stl-hotspot-node')) {
+            closeAll(null);
+          }
+        });
+      }
+    }
+
+    const sectionEl = document.getElementById('stl-{{ sid }}');
+    initHotspots(sectionEl);
+
+    document.addEventListener('shopify:section:load', function(e) {
+      const target = e.target && e.target.querySelector ? e.target.querySelector('#stl-{{ sid }}') : null;
+      if (target) initHotspots(target);
+      else if (e.target && e.target.id === 'stl-{{ sid }}') initHotspots(e.target);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Shop the look hotspots",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop Room / Look Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile Room / Look Image (Optional)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop the Look"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Designed for Everyday Elegance"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback Collection Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_left_fade",
+      "label": "Show light fade on left text area",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first_by_default",
+      "label": "Keep first product card open on load",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "min": 320,
+      "max": 720,
+      "step": 20,
+      "unit": "px",
+      "label": "Desktop Banner Height",
+      "default": 520
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "min": 280,
+      "max": 520,
+      "step": 20,
+      "unit": "px",
+      "label": "Mobile Banner Height",
+      "default": 360
+    },
+    {
+      "type": "color",
+      "id": "pin_bg",
+      "label": "Hotspot Pin Color",
+      "default": "#eb6a1c"
+    },
+    {
+      "type": "color",
+      "id": "pin_color",
+      "label": "Hotspot Number Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Popup Card Background",
+      "default": "#f7f3e8"
+    },
+    {
+      "type": "text",
+      "id": "default_badge",
+      "label": "Default Popup Badge",
+      "default": "Buy 1 Get 1"
+    },
+    {
+      "type": "color",
+      "id": "badge_bg",
+      "label": "Popup Badge Color",
+      "default": "#eb6a1c"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "Popup Badge Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show stars in popup card",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Stars Color",
+      "default": "#e89c1a"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#181818"
+    },
+    {
+      "type": "color",
+      "id": "subtext_color",
+      "label": "Subheading Color",
+      "default": "#2b2b2b"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg",
+      "label": "Button Background",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "cta_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Outer Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 12
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Product"
+        },
+        {
+          "type": "range",
+          "id": "pos_x",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "label": "Horizontal Position (Left %)",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "pos_y",
+          "min": 10,
+          "max": 90,
+          "step": 1,
+          "unit": "%",
+          "label": "Vertical Position (Top %)",
+          "default": 60
+        },
+        {
+          "type": "text",
+          "id": "badge_text",
+          "label": "Custom Badge (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom Product Title (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "review_text",
+          "label": "Review Count Text (e.g. 1 review)",
+          "default": "1 review"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom Image Override (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the look hotspots",
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "pos_x": 45,
+            "pos_y": 70,
+            "review_text": "1 review"
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "pos_x": 90,
+            "pos_y": 26,
+            "review_text": "2 reviews"
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "pos_x": 70,
+            "pos_y": 35,
+            "review_text": "3 reviews"
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "pos_x": 75,
+            "pos_y": 87,
+            "review_text": "4 reviews"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

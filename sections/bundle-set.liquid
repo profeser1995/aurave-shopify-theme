@@ -1,0 +1,630 @@
+{%- liquid
+  assign sid = section.id
+-%}
+
+<section
+  id="byb-{{ sid }}"
+  class="section-wrap byb-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="byb-inner">
+    <div class="byb-head">
+      {%- if section.settings.kicker != blank -%}
+        <p class="byb-kicker">{{ section.settings.kicker | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="byb-heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="byb-grid">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign linked_col = block.settings.collection
+            assign linked_prod = block.settings.product
+            assign target_url = block.settings.button_link
+            if target_url == blank
+              if linked_col != blank
+                assign target_url = linked_col.url
+              elsif linked_prod != blank
+                assign target_url = linked_prod.url
+              else
+                assign target_url = routes.collections_url
+              endif
+            endif
+
+            assign card_img = block.settings.image
+            if card_img == blank and linked_prod != blank
+              assign card_img = linked_prod.featured_image
+            endif
+            if card_img == blank and linked_col != blank
+              assign card_img = linked_col.featured_image
+            endif
+
+            assign prod_title = block.settings.title
+            if prod_title == blank and linked_prod != blank
+              assign prod_title = linked_prod.title
+            elsif prod_title == blank and linked_col != blank
+              assign prod_title = linked_col.title
+            endif
+
+            assign prod_sub = block.settings.subtitle
+            if prod_sub == blank and linked_prod != blank
+              assign prod_sub = linked_prod.type | default: linked_prod.vendor
+            endif
+          -%}
+
+          <article class="byb-card" {{ block.shopify_attributes }}>
+            <div class="byb-media-card">
+              {%- if card_img != blank -%}
+                <img
+                  src="{{ card_img | image_url: width: 900 }}"
+                  alt="{{ card_img.alt | default: prod_title | escape }}"
+                  class="byb-img"
+                  loading="lazy"
+                  width="{{ card_img.width }}"
+                  height="{{ card_img.height }}"
+                >
+              {%- else -%}
+                {{ 'product-2' | placeholder_svg_tag: 'byb-placeholder' }}
+              {%- endif -%}
+
+              <div class="byb-top-overlay">
+                {%- if block.settings.top_tag != blank -%}
+                  <span
+                    class="byb-category-pill"
+                    style="background-color: {{ block.settings.tag_bg | default: section.settings.default_tag_bg }};"
+                  >
+                    {{ block.settings.top_tag | escape }}
+                  </span>
+                {%- endif -%}
+
+                {%- if block.settings.overlay_heading != blank -%}
+                  <h3 class="byb-overlay-title">{{ block.settings.overlay_heading | escape }}</h3>
+                {%- endif -%}
+
+                {%- if block.settings.mini_btn_label != blank -%}
+                  <a
+                    href="{{ target_url }}"
+                    class="byb-mini-btn"
+                    style="background-color: {{ section.settings.mini_btn_bg }}; color: {{ section.settings.mini_btn_color }};"
+                  >
+                    {{ block.settings.mini_btn_label | escape }}
+                  </a>
+                {%- endif -%}
+              </div>
+
+              {%- if block.settings.tier_1_top != blank or block.settings.tier_2_top != blank or block.settings.tier_3_top != blank -%}
+                <div class="byb-tiers">
+                  {%- if block.settings.tier_1_top != blank or block.settings.tier_1_bottom != blank -%}
+                    <div class="byb-tier byb-tier--1">
+                      {%- if block.settings.tier_1_top != blank -%}
+                        <span class="byb-tier__top">{{ block.settings.tier_1_top | escape }}</span>
+                      {%- endif -%}
+                      {%- if block.settings.tier_1_bottom != blank -%}
+                        <span class="byb-tier__bottom">{{ block.settings.tier_1_bottom | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.tier_2_top != blank or block.settings.tier_2_bottom != blank -%}
+                    <div class="byb-tier byb-tier--2">
+                      {%- if block.settings.tier_2_top != blank -%}
+                        <span class="byb-tier__top">{{ block.settings.tier_2_top | escape }}</span>
+                      {%- endif -%}
+                      {%- if block.settings.tier_2_bottom != blank -%}
+                        <span class="byb-tier__bottom">{{ block.settings.tier_2_bottom | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.tier_3_top != blank or block.settings.tier_3_bottom != blank -%}
+                    <div class="byb-tier byb-tier--3">
+                      {%- if block.settings.tier_3_top != blank -%}
+                        <span class="byb-tier__top">{{ block.settings.tier_3_top | escape }}</span>
+                      {%- endif -%}
+                      {%- if block.settings.tier_3_bottom != blank -%}
+                        <span class="byb-tier__bottom">{{ block.settings.tier_3_bottom | escape }}</span>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+
+            <div class="byb-footer">
+              {%- if prod_title != blank -%}
+                <h4 class="byb-title">{{ prod_title | escape }}</h4>
+              {%- endif -%}
+
+              {%- if prod_sub != blank -%}
+                <p class="byb-sub">{{ prod_sub | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.cta_label != blank -%}
+                <a
+                  href="{{ target_url }}"
+                  class="byb-cta-btn"
+                  style="background-color: {{ section.settings.cta_bg }}; color: {{ section.settings.cta_color }};"
+                >
+                  {{ block.settings.cta_label | escape }}
+                </a>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #byb-{{ sid }} .byb-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #byb-{{ sid }} .byb-head {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  #byb-{{ sid }} .byb-kicker {
+    margin: 0 0 6px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #6b655c;
+  }
+
+  #byb-{{ sid }} .byb-heading {
+    margin: 0;
+    font-size: clamp(24px, 2.5vw, 34px);
+    font-weight: 600;
+    color: #2b231d;
+    line-height: 1.2;
+  }
+
+  #byb-{{ sid }} .byb-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  #byb-{{ sid }} .byb-card {
+    background: #ffffff;
+    border: 1px solid #ece6dc;
+    border-radius: 16px;
+    padding: 10px 10px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #byb-{{ sid }} .byb-media-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3.55;
+    background: #f3efe6;
+  }
+
+  #byb-{{ sid }} .byb-img,
+  #byb-{{ sid }} .byb-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  #byb-{{ sid }} .byb-card:hover .byb-img {
+    transform: scale(1.04);
+  }
+
+  #byb-{{ sid }} .byb-top-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 12px 14px 28px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.38) 65%, rgba(255, 255, 255, 0) 100%);
+  }
+
+  #byb-{{ sid }} .byb-category-pill {
+    display: inline-block;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  #byb-{{ sid }} .byb-overlay-title {
+    margin: 0 0 8px;
+    font-size: clamp(18px, 1.55vw, 23px);
+    font-weight: 700;
+    color: #1f1f1f;
+    line-height: 1.2;
+  }
+
+  #byb-{{ sid }} .byb-mini-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  #byb-{{ sid }} .byb-mini-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.92;
+  }
+
+  #byb-{{ sid }} .byb-tiers {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #byb-{{ sid }} .byb-tier {
+    border-radius: 10px;
+    padding: 7px 6px;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #byb-{{ sid }} .byb-tier--1 {
+    background-color: #d99b26;
+  }
+
+  #byb-{{ sid }} .byb-tier--2 {
+    background-color: #a86b8f;
+  }
+
+  #byb-{{ sid }} .byb-tier--3 {
+    background-color: #567d68;
+  }
+
+  #byb-{{ sid }} .byb-tier__top {
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.2;
+    opacity: 0.95;
+  }
+
+  #byb-{{ sid }} .byb-tier__bottom {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 1px;
+  }
+
+  #byb-{{ sid }} .byb-footer {
+    padding: 12px 4px 2px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  #byb-{{ sid }} .byb-title {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #2b231d;
+    line-height: 1.3;
+  }
+
+  #byb-{{ sid }} .byb-sub {
+    margin: 0 0 12px;
+    font-size: 11.5px;
+    color: #7c7469;
+    line-height: 1.35;
+  }
+
+  #byb-{{ sid }} .byb-cta-btn {
+    margin-top: auto;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #byb-{{ sid }} .byb-cta-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 990px) {
+    #byb-{{ sid }} .byb-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    #byb-{{ sid }} .byb-grid {
+      grid-template-columns: 1fr;
+    }
+
+    #byb-{{ sid }} .byb-tiers {
+      gap: 6px;
+    }
+
+    #byb-{{ sid }} .byb-tier__bottom {
+      font-size: 11px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Build your bundle",
+  "max_blocks": 9,
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "MIX, MATCH, SAVE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your festive bundle"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section Background",
+      "default": "#fbf7ef"
+    },
+    {
+      "type": "color",
+      "id": "default_tag_bg",
+      "label": "Top Pill Default Color",
+      "default": "#b85a2a"
+    },
+    {
+      "type": "color",
+      "id": "mini_btn_bg",
+      "label": "Overlay Button Background",
+      "default": "#7a4424"
+    },
+    {
+      "type": "color",
+      "id": "mini_btn_color",
+      "label": "Overlay Button Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_bg",
+      "label": "Bottom Button Background",
+      "default": "#f4d786"
+    },
+    {
+      "type": "color",
+      "id": "cta_color",
+      "label": "Bottom Button Text",
+      "default": "#2b231d"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top Padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom Padding",
+      "default": 36
+    }
+  ],
+  "blocks": [
+    {
+      "type": "bundle_card",
+      "name": "Bundle Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Bundle Image"
+        },
+        {
+          "type": "color",
+          "id": "tag_bg",
+          "label": "Top Pill Color (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "top_tag",
+          "label": "Top Pill Label",
+          "default": "MICROFIBRE DOHARS"
+        },
+        {
+          "type": "text",
+          "id": "overlay_heading",
+          "label": "Overlay Heading",
+          "default": "Buy More | Save More"
+        },
+        {
+          "type": "text",
+          "id": "mini_btn_label",
+          "label": "Overlay Button Text",
+          "default": "SHOP NOW"
+        },
+        {
+          "type": "text",
+          "id": "tier_1_top",
+          "label": "Box 1 Top Text",
+          "default": "2 pieces"
+        },
+        {
+          "type": "text",
+          "id": "tier_1_bottom",
+          "label": "Box 1 Bottom Text",
+          "default": "Save ₹975"
+        },
+        {
+          "type": "text",
+          "id": "tier_2_top",
+          "label": "Box 2 Top Text",
+          "default": "3 pieces"
+        },
+        {
+          "type": "text",
+          "id": "tier_2_bottom",
+          "label": "Box 2 Bottom Text",
+          "default": "Save ₹1035"
+        },
+        {
+          "type": "text",
+          "id": "tier_3_top",
+          "label": "Box 3 Top Text",
+          "default": "4 pieces"
+        },
+        {
+          "type": "text",
+          "id": "tier_3_bottom",
+          "label": "Box 3 Bottom Text",
+          "default": "Save ₹1049"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Card Title",
+          "default": "Odyssey"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Card Subtitle",
+          "default": "Microfibre dohars, light and quick to dry"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Bottom Button Text",
+          "default": "BUILD YOURS"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Fallback Collection"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Fallback Product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Build your bundle",
+      "blocks": [
+        {
+          "type": "bundle_card",
+          "settings": {
+            "top_tag": "MICROFIBRE DOHARS",
+            "tag_bg": "#b85a2a",
+            "overlay_heading": "Buy More | Save More",
+            "mini_btn_label": "SHOP NOW",
+            "tier_1_top": "2 pieces",
+            "tier_1_bottom": "Save ₹975",
+            "tier_2_top": "3 pieces",
+            "tier_2_bottom": "Save ₹1035",
+            "tier_3_top": "4 pieces",
+            "tier_3_bottom": "Save ₹1049",
+            "title": "Odyssey",
+            "subtitle": "Microfibre dohars, light and quick to dry",
+            "cta_label": "BUILD YOURS"
+          }
+        },
+        {
+          "type": "bundle_card",
+          "settings": {
+            "top_tag": "COTTON PIPING DOHARS",
+            "tag_bg": "#8b7250",
+            "overlay_heading": "Buy More | Save More",
+            "mini_btn_label": "SHOP NOW",
+            "tier_1_top": "2 pieces",
+            "tier_1_bottom": "Save ₹924",
+            "tier_2_top": "3 pieces",
+            "tier_2_bottom": "Save ₹966",
+            "tier_3_top": "",
+            "tier_3_bottom": "",
+            "title": "Riva",
+            "subtitle": "Cotton dohars with contrast piping edges",
+            "cta_label": "BUILD YOURS"
+          }
+        },
+        {
+          "type": "bundle_card",
+          "settings": {
+            "top_tag": "COTTON LACE DOHARS",
+            "tag_bg": "#a18a68",
+            "overlay_heading": "Buy More | Save More",
+            "mini_btn_label": "SHOP NOW",
+            "tier_1_top": "2 pieces",
+            "tier_1_bottom": "Save ₹950",
+            "tier_2_top": "3 pieces",
+            "tier_2_bottom": "Save ₹1000",
+            "tier_3_top": "4 pieces",
+            "tier_3_bottom": "Save ₹1075",
+            "title": "Iris",
+            "subtitle": "Cotton dohars finished with lace borders",
+            "cta_label": "BUILD YOURS"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

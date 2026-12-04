@@ -1,0 +1,531 @@
+{%- liquid
+  assign sid = section.id
+  assign col = section.settings.collection
+-%}
+
+<section
+  id="bsm-{{ sid }}"
+  class="section-wrap bsm-wrap"
+  style="
+    background-color: {{ section.settings.section_bg }};
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="bsm-inner">
+    {%- if section.settings.heading != blank -%}
+      <div class="bsm-head">
+        {%- if section.settings.show_heading_lines -%}
+          <span class="bsm-line"></span>
+        {%- endif -%}
+        <h2 class="bsm-heading">{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.show_heading_lines -%}
+          <span class="bsm-line"></span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if col != blank and col.products.size > 0 -%}
+      <div class="product-grid bsm-grid">
+        {%- for product in col.products limit: section.settings.products_to_show -%}
+          {%- liquid
+            assign is_first_card = forloop.first
+            assign allow_swap = true
+            if section.settings.only_first_card_hover and is_first_card == false
+              assign allow_swap = false
+            endif
+
+            assign primary_img = product.featured_image
+            assign hover_img = nil
+            if product.images.size > 1
+              for img in product.images
+                if img.id != primary_img.id
+                  assign hover_img = img
+                  break
+                endif
+              endfor
+              if hover_img == nil
+                assign hover_img = product.images[1]
+              endif
+            endif
+
+            assign show_sold_out = false
+            if section.settings.show_sold_out_badge and product.available == false
+              assign show_sold_out = true
+            endif
+
+            assign offer_badge = section.settings.offer_badge_text
+            if section.settings.auto_offer_on_sale and product.compare_at_price > product.price and offer_badge == blank
+              assign offer_badge = 'Buy 1 Get 1'
+            endif
+          -%}
+
+          <div class="bsm-card{% if is_first_card %} is-first-card{% endif %}">
+            <div class="bsm-media-box">
+              {%- if show_sold_out or offer_badge != blank -%}
+                <div class="bsm-badges">
+                  {%- if show_sold_out -%}
+                    <span
+                      class="bsm-badge bsm-badge--soldout"
+                      style="background-color: {{ section.settings.soldout_bg }}; color: {{ section.settings.soldout_color }};"
+                    >
+                      {{ section.settings.soldout_text | default: 'Sold Out' | escape }}
+                    </span>
+                  {%- endif -%}
+
+                  {%- if offer_badge != blank -%}
+                    <span
+                      class="bsm-badge bsm-badge--offer"
+                      style="background-color: {{ section.settings.offer_bg }}; color: {{ section.settings.offer_color }};"
+                    >
+                      {{ offer_badge | escape }}
+                    </span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+              <a href="{{ product.url }}" class="bsm-media-link" aria-label="{{ product.title | escape }}">
+                {%- if primary_img != blank -%}
+                  <img
+                    src="{{ primary_img | image_url: width: 800 }}"
+                    alt="{{ primary_img.alt | default: product.title | escape }}"
+                    class="bsm-img bsm-img--primary"
+                    loading="lazy"
+                    width="{{ primary_img.width }}"
+                    height="{{ primary_img.height }}"
+                  >
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'bsm-placeholder' }}
+                {%- endif -%}
+
+                {%- if allow_swap and hover_img != blank -%}
+                  <img
+                    src="{{ hover_img | image_url: width: 800 }}"
+                    alt="{{ hover_img.alt | default: product.title | escape }}"
+                    class="bsm-img bsm-img--secondary"
+                    loading="lazy"
+                    width="{{ hover_img.width }}"
+                    height="{{ hover_img.height }}"
+                  >
+                {%- endif -%}
+              </a>
+
+              {%- if section.settings.button_label != blank -%}
+                <a
+                  href="{{ product.url }}"
+                  class="bsm-view-btn"
+                  style="background-color: {{ section.settings.btn_bg }}; color: {{ section.settings.btn_color }};"
+                >
+                  {{ section.settings.button_label | escape }}
+                </a>
+              {%- endif -%}
+            </div>
+
+            <div class="bsm-meta">
+              {%- if section.settings.show_price -%}
+                <div class="bsm-price-row">
+                  {%- if product.compare_at_price > product.price -%}
+                    <span class="bsm-compare">{{ product.compare_at_price | money }}</span>
+                  {%- endif -%}
+                  <span
+                    class="bsm-price"
+                    style="color: {{ section.settings.price_color }};"
+                  >
+                    {{ product.price | money }}
+                  </span>
+                </div>
+              {%- endif -%}
+
+              <a href="{{ product.url }}" class="bsm-title">
+                {{ product.title | escape }}
+              </a>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="product-grid bsm-grid">
+        {%- for i in (1..2) -%}
+          <div class="bsm-card{% if forloop.first %} is-first-card{% endif %}">
+            <div class="bsm-media-box">
+              <div class="bsm-badges">
+                {%- if forloop.first -%}
+                  <span
+                    class="bsm-badge bsm-badge--soldout"
+                    style="background-color: {{ section.settings.soldout_bg }}; color: {{ section.settings.soldout_color }};"
+                  >
+                    Sold Out
+                  </span>
+                {%- endif -%}
+                <span
+                  class="bsm-badge bsm-badge--offer"
+                  style="background-color: {{ section.settings.offer_bg }}; color: {{ section.settings.offer_color }};"
+                >
+                  Buy 1 Get 1
+                </span>
+              </div>
+              {{ 'product-1' | placeholder_svg_tag: 'bsm-placeholder' }}
+              <a
+                href="{{ routes.collections_url }}"
+                class="bsm-view-btn"
+                style="background-color: {{ section.settings.btn_bg }}; color: {{ section.settings.btn_color }};"
+              >
+                {{ section.settings.button_label | default: 'View Product' | escape }}
+              </a>
+            </div>
+            <div class="bsm-meta">
+              <div class="bsm-price-row">
+                <span class="bsm-compare">₹2,599</span>
+                <span class="bsm-price" style="color: {{ section.settings.price_color }};">₹1,599</span>
+              </div>
+              <a href="{{ routes.collections_url }}" class="bsm-title">
+                Floral 210 TC Bedsheet with Pillow Covers
+              </a>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  #bsm-{{ sid }} .bsm-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  #bsm-{{ sid }} .bsm-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  #bsm-{{ sid }} .bsm-line {
+    flex: 1;
+    height: 1px;
+    background-color: #dfd9cf;
+  }
+
+  #bsm-{{ sid }} .bsm-heading {
+    margin: 0;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 500;
+    color: #26221e;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  #bsm-{{ sid }} .product-grid.bsm-grid {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+  }
+
+  #bsm-{{ sid }} .bsm-card {
+    background: #ffffff;
+    border: 1px solid #e7e2d9;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #bsm-{{ sid }} .bsm-media-box {
+    position: relative;
+    aspect-ratio: 4 / 3.85;
+    overflow: hidden;
+    background: #f4f1ea;
+  }
+
+  #bsm-{{ sid }} .bsm-media-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  #bsm-{{ sid }} .bsm-img,
+  #bsm-{{ sid }} .bsm-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.35s ease, transform 0.45s ease;
+  }
+
+  #bsm-{{ sid }} .bsm-img--secondary {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 1;
+  }
+
+  /* Hover पर image change + zoom */
+  #bsm-{{ sid }} .bsm-card:hover .bsm-img--secondary {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  #bsm-{{ sid }} .bsm-card:hover .bsm-img--primary {
+    transform: scale(1.03);
+  }
+
+  #bsm-{{ sid }} .bsm-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  #bsm-{{ sid }} .bsm-badge {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    padding: 4px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  #bsm-{{ sid }} .bsm-view-btn {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 3;
+    text-align: center;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: transform 0.22s ease, opacity 0.22s ease;
+  }
+
+  #bsm-{{ sid }} .bsm-card:hover .bsm-view-btn {
+    transform: translateY(-2px);
+  }
+
+  #bsm-{{ sid }} .bsm-meta {
+    padding: 10px 8px 12px;
+    text-align: center;
+  }
+
+  #bsm-{{ sid }} .bsm-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  #bsm-{{ sid }} .bsm-compare {
+    color: #8f8980;
+    text-decoration: line-through;
+    font-size: 11px;
+  }
+
+  #bsm-{{ sid }} .bsm-price {
+    font-weight: 700;
+  }
+
+  #bsm-{{ sid }} .bsm-title {
+    display: block;
+    color: #2b2622;
+    text-decoration: none;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  #bsm-{{ sid }} .bsm-title:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 749px) {
+    #bsm-{{ sid }} .product-grid.bsm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    #bsm-{{ sid }} .bsm-heading {
+      white-space: normal;
+      text-align: center;
+      font-size: 19px;
+    }
+
+    #bsm-{{ sid }} .bsm-view-btn {
+      padding: 7px 10px;
+      font-size: 10px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Best seller of the month",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best Seller of the Month"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading_lines",
+      "label": "Show side divider lines",
+      "default": true
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "label": "Products to show",
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "only_first_card_hover",
+      "label": "Change image on hover only for first card",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sold_out_badge",
+      "label": "Show Sold Out badge when unavailable",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "soldout_text",
+      "label": "Sold Out badge text",
+      "default": "Sold Out"
+    },
+    {
+      "type": "color",
+      "id": "soldout_bg",
+      "label": "Sold Out badge background",
+      "default": "#8f9499"
+    },
+    {
+      "type": "color",
+      "id": "soldout_color",
+      "label": "Sold Out badge text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "offer_badge_text",
+      "label": "Offer badge text",
+      "default": "Buy 1 Get 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_offer_on_sale",
+      "label": "Show Buy 1 Get 1 automatically on discounted items when text is empty",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "offer_bg",
+      "label": "Offer badge background",
+      "default": "#f46200"
+    },
+    {
+      "type": "color",
+      "id": "offer_color",
+      "label": "Offer badge text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button text",
+      "default": "View Product"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button background",
+      "default": "#f3d57b"
+    },
+    {
+      "type": "color",
+      "id": "btn_color",
+      "label": "Button text color",
+      "default": "#2b241d"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#e8641c"
+    },
+    {
+      "type": "color",
+      "id": "section_bg",
+      "label": "Section background",
+      "default": "#faf5eb"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "Best seller of the month"
+    }
+  ]
+}
+{% endschema %}
